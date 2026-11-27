@@ -22,6 +22,7 @@ import java.util.concurrent.Executors
 object FogStore {
     /** Radius of fog cleared around every recorded spot. */
     const val CLEAR_RADIUS_M = FogConstants.CLEAR_RADIUS_M
+    private const val KEY_CLEAR_RADIUS = "clear_radius_m"
 
     /** The spot where a walk starts gets a bigger clearing. */
     const val START_CLEAR_RADIUS_M = FogConstants.START_CLEAR_RADIUS_M
@@ -83,6 +84,7 @@ object FogStore {
         db = TrailDatabase(context.applicationContext)
         PinStore.init(db)
         prefs = context.getSharedPreferences("misty", Context.MODE_PRIVATE)
+        FogSettings.clearRadiusM = prefs.getFloat(KEY_CLEAR_RADIUS, FogSettings.MEDIUM_M.toFloat()).toDouble()
         _distanceMeters.value = prefs.getFloat("distance_m", 0f).toDouble()
         savedDistance = _distanceMeters.value
         io.execute {
@@ -90,6 +92,12 @@ object FogStore {
             db.closeDanglingSessions()
             loadFromDatabase(keepLive = true)
         }
+    }
+
+    /** Saves how much mist a step clears; applies to spots recorded from now on. */
+    fun setClearRadius(context: Context, radiusM: Double) {
+        FogSettings.clearRadiusM = radiusM
+        context.applicationContext.getSharedPreferences("misty", Context.MODE_PRIVATE).edit().putFloat(KEY_CLEAR_RADIUS, radiusM.toFloat()).apply()
     }
 
     /**

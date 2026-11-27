@@ -90,7 +90,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import com.mistysteps.app.stats.PillKey
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -405,11 +404,11 @@ fun MistyScreen() {
                             p.value,
                             fontFamily = FontFamily.Serif,
                             fontWeight = FontWeight.SemiBold,
-                            fontSize = 26.sp,
+                            fontSize = MistyType.title,
                             color = Ink,
                         )
-                        Text(p.caption, fontSize = 12.sp, lineHeight = 15.sp, color = Dusk, textAlign = TextAlign.Center)
-                        p.place?.let { Text(it, fontSize = 12.sp, lineHeight = 15.sp, color = Dusk, textAlign = TextAlign.Center) }
+                        Text(p.caption, fontSize = MistyType.caption, lineHeight = MistyType.captionLine, color = Dusk, textAlign = TextAlign.Center)
+                        p.place?.let { Text(it, fontSize = MistyType.caption, lineHeight = MistyType.captionLine, color = Dusk, textAlign = TextAlign.Center) }
                     }
                 }
             }
@@ -513,8 +512,8 @@ fun MistyScreen() {
                     Text(
                         text,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                        fontSize = 13.sp,
-                        lineHeight = 18.sp,
+                        fontSize = MistyType.body,
+                        lineHeight = MistyType.bodyLine,
                         color = Ink,
                         textAlign = TextAlign.Center,
                     )
@@ -538,8 +537,8 @@ fun MistyScreen() {
                         Text(
                             stringResource(R.string.place_pin_hint),
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                            fontSize = 12.sp,
-                            lineHeight = 16.sp,
+                            fontSize = MistyType.caption,
+                            lineHeight = MistyType.bodyLine,
                             color = Ink,
                             textAlign = TextAlign.Center,
                         )
@@ -551,7 +550,7 @@ fun MistyScreen() {
                             color = MaterialTheme.colorScheme.surface,
                             shadowElevation = 4.dp,
                         ) {
-                            Text(stringResource(R.string.place_pin_cancel), modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp), color = Dusk, fontSize = 15.sp)
+                            Text(stringResource(R.string.place_pin_cancel), modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp), color = Dusk, fontSize = MistyType.body)
                         }
                         ExtendedFloatingActionButton(
                             onClick = {
@@ -568,7 +567,7 @@ fun MistyScreen() {
                             containerColor = Accent,
                             contentColor = Color.White,
                             shape = RoundedCornerShape(50),
-                        ) { Text(stringResource(R.string.place_pin_confirm), fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+                        ) { Text(stringResource(R.string.place_pin_confirm), fontSize = MistyType.body, fontWeight = FontWeight.SemiBold) }
                     }
                 }
             }
@@ -615,11 +614,11 @@ fun MistyScreen() {
                     if (recording) {
                         PulsingDot()
                         Spacer(Modifier.width(12.dp))
-                        Text(stringResource(R.string.stop_wandering), fontSize = 16.sp)
+                        Text(stringResource(R.string.stop_wandering), fontSize = MistyType.body)
                     } else {
                         Icon(Icons.Filled.PlayArrow, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.start_wandering), fontSize = 16.sp)
+                        Text(stringResource(R.string.start_wandering), fontSize = MistyType.body)
                     }
                 }
             }
@@ -630,7 +629,7 @@ fun MistyScreen() {
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 4.dp),
-                fontSize = 10.sp,
+                fontSize = MistyType.caption,
                 color = Dusk,
             )
         }

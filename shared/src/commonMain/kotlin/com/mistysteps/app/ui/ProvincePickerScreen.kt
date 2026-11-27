@@ -36,7 +36,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mistysteps.app.resources.Res
 import com.mistysteps.app.resources.data_download
 import com.mistysteps.app.resources.data_wait_wifi
@@ -108,17 +107,17 @@ fun ProvincePickerScreen(
                 stringResource(Res.string.picker_title),
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 24.sp,
+                fontSize = MistyType.title,
                 color = Ink,
             )
             if (existingUser) {
                 Spacer(Modifier.height(8.dp))
-                Text(stringResource(Res.string.picker_existing), fontSize = 14.sp, lineHeight = 20.sp, color = Dusk)
+                Text(stringResource(Res.string.picker_existing), fontSize = MistyType.body, lineHeight = MistyType.bodyLine, color = Dusk)
             }
             Spacer(Modifier.height(16.dp))
 
             if (provinces == null) {
-                Text(stringResource(Res.string.picker_offline), fontSize = 16.sp, color = Dusk)
+                Text(stringResource(Res.string.picker_offline), fontSize = MistyType.body, color = Dusk)
                 Spacer(Modifier.weight(1f))
             } else {
                 Surface(
@@ -149,15 +148,15 @@ fun ProvincePickerScreen(
                                     modifier = Modifier.padding(horizontal = 8.dp),
                                 )
                                 Column(Modifier.weight(1f)) {
-                                    Text(entry.name, color = Ink, fontSize = 16.sp)
+                                    Text(entry.name, color = Ink, fontSize = MistyType.body)
                                     when (packState) {
-                                        is PackState.Ready -> Text(stringResource(Res.string.maps_data_year, packState.year), color = Dusk, fontSize = 12.sp)
+                                        is PackState.Ready -> Text(stringResource(Res.string.maps_data_year, packState.year), color = Dusk, fontSize = MistyType.caption)
                                         is PackState.Downloading -> DownloadProgress(entry.id, packState, Modifier.padding(end = 12.dp))
-                                        is PackState.Failed -> Text(stringResource(Res.string.maps_failed), color = Ember, fontSize = 12.sp)
+                                        is PackState.Failed -> Text(stringResource(Res.string.maps_failed), color = Ember, fontSize = MistyType.caption)
                                         else -> {}
                                     }
                                 }
-                                Text(formatSize(entry.totalBytes), color = Dusk, fontSize = 14.sp)
+                                Text(formatSize(entry.totalBytes), color = Dusk, fontSize = MistyType.body)
                             }
                         }
                     }
@@ -169,7 +168,7 @@ fun ProvincePickerScreen(
                 Text(
                     stringResource(Res.string.picker_total, formatSize(state.totalBytes)),
                     color = Ink,
-                    fontSize = 14.sp,
+                    fontSize = MistyType.body,
                     modifier = Modifier.padding(start = 4.dp),
                 )
                 Spacer(Modifier.height(8.dp))
@@ -179,12 +178,12 @@ fun ProvincePickerScreen(
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.White),
                     ) {
-                        Text(stringResource(Res.string.picker_continue), fontSize = 16.sp)
+                        Text(stringResource(Res.string.picker_continue), fontSize = MistyType.body)
                     }
                     Text(
                         stringResource(Res.string.picker_keep_going),
                         color = Dusk,
-                        fontSize = 12.sp,
+                        fontSize = MistyType.caption,
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     )
@@ -197,7 +196,7 @@ fun ProvincePickerScreen(
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.White),
                     ) {
-                        Text(pluralStringResource(Res.plurals.picker_download, toDownload.size, toDownload.size), fontSize = 16.sp)
+                        Text(pluralStringResource(Res.plurals.picker_download, toDownload.size, toDownload.size), fontSize = MistyType.body)
                     }
                 }
             }
@@ -209,7 +208,7 @@ fun ProvincePickerScreen(
             Text(
                 stringResource(Res.string.picker_later),
                 color = Dusk,
-                fontSize = 12.sp,
+                fontSize = MistyType.caption,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )

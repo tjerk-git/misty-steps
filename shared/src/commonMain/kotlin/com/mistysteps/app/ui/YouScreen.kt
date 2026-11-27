@@ -34,7 +34,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mistysteps.app.character.Characters
 import com.mistysteps.app.resources.Res
 import com.mistysteps.app.resources.back_to_map
@@ -52,6 +51,7 @@ class YouSlots(
     val mapsCard: @Composable () -> Unit,
     /** The backup card; [onImported] is called after data was added. */
     val backupCard: @Composable (onImported: () -> Unit) -> Unit,
+    val radiusCard: @Composable () -> Unit,
     val usageCard: @Composable () -> Unit,
     val onFeedback: () -> Unit,
 )
@@ -85,7 +85,7 @@ fun YouScreen(slots: YouSlots, versionName: String, onClose: () -> Unit, onOpenA
                     stringResource(Res.string.you_title),
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 24.sp,
+                    fontSize = MistyType.title,
                     color = Ink,
                 )
             }
@@ -95,14 +95,16 @@ fun YouScreen(slots: YouSlots, versionName: String, onClose: () -> Unit, onOpenA
             Spacer(Modifier.height(24.dp))
             SectionHeader(stringResource(Res.string.you_settings_header))
             Spacer(Modifier.height(8.dp))
-            Text(stringResource(Res.string.maps_title), color = Dusk, fontSize = 13.sp, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
+            Text(stringResource(Res.string.maps_title), color = Dusk, fontSize = MistyType.body, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
             slots.mapsCard()
             Spacer(Modifier.height(12.dp))
             slots.backupCard {}
             Spacer(Modifier.height(12.dp))
+            slots.radiusCard()
+            Spacer(Modifier.height(12.dp))
             slots.usageCard()
             Spacer(Modifier.height(16.dp))
-            Text(stringResource(Res.string.stats_privacy), color = Dusk, fontSize = 12.sp, lineHeight = 16.sp)
+            Text(stringResource(Res.string.stats_privacy), color = Dusk, fontSize = MistyType.caption, lineHeight = MistyType.bodyLine)
 
             Spacer(Modifier.height(24.dp))
             SectionHeader(stringResource(Res.string.you_about_header))
@@ -118,7 +120,7 @@ fun YouScreen(slots: YouSlots, versionName: String, onClose: () -> Unit, onOpenA
 
 @Composable
 private fun SectionHeader(text: String) {
-    Text(text.uppercase(), fontSize = 11.sp, letterSpacing = 1.5.sp, color = Dusk)
+    Text(text, fontSize = MistyType.body, fontWeight = FontWeight.SemiBold, color = Ink)
 }
 
 /** Your character walking, its name (yours or the species) with a pencil to rename it, and the way to pick another. */
@@ -148,7 +150,7 @@ private fun YourCharacter(onChange: () -> Unit) {
                         custom ?: species,
                         fontFamily = FontFamily.Serif,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 20.sp,
+                        fontSize = MistyType.title,
                         color = Ink,
                         modifier = Modifier.weight(1f, fill = false),
                     )
@@ -161,7 +163,7 @@ private fun YourCharacter(onChange: () -> Unit) {
                         )
                     }
                 }
-                if (custom != null) Text(species, fontSize = 12.sp, color = Dusk)
+                if (custom != null) Text(species, fontSize = MistyType.caption, color = Dusk)
                 Spacer(Modifier.height(8.dp))
                 Button(onClick = onChange) { Text(stringResource(Res.string.you_change_character)) }
             }

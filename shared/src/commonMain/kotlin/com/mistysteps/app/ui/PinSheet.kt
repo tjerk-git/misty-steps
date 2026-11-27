@@ -57,7 +57,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mistysteps.app.pin.Pin
 import com.mistysteps.app.pin.PinGroup
 import com.mistysteps.app.pin.textResource
@@ -141,17 +140,17 @@ fun PinDetailSheet(
                     PinIcon(pin.label, 48)
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(stringResource(pin.label.textResource), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(pin.label.textResource), color = Ink, fontSize = MistyType.body, fontWeight = FontWeight.SemiBold)
                         val placed = buildList {
                             add(formatDate(pin.time))
                             pin.sessionId?.let { add(stringResource(Res.string.pin_on_walk, formatDate(it))) }
                         }
-                        Text(placed.joinToString(" · "), color = Dusk, fontSize = 12.sp)
+                        Text(placed.joinToString(" · "), color = Dusk, fontSize = MistyType.caption)
                     }
                 }
                 pin.note?.let {
                     Spacer(Modifier.height(12.dp))
-                    Text(it, color = Ink, fontSize = 15.sp)
+                    Text(it, color = Ink, fontSize = MistyType.body)
                 }
             }
         } else {
@@ -218,7 +217,7 @@ private fun ColumnScope.SheetBody(
 
 @Composable
 private fun SheetTitle(text: String) {
-    Text(text, fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, color = Ink)
+    Text(text, fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold, fontSize = MistyType.title, color = Ink)
     Spacer(Modifier.height(12.dp))
 }
 
@@ -226,7 +225,7 @@ private fun SheetTitle(text: String) {
 @Composable
 private fun LabelPicker(selected: PinLabel?, onSelect: (PinLabel) -> Unit) {
     for (group in PinGroup.entries) {
-        Text(stringResource(group.titleResource).uppercase(), fontSize = 11.sp, letterSpacing = 1.5.sp, color = Dusk)
+        Text(stringResource(group.titleResource), fontSize = MistyType.body, fontWeight = FontWeight.SemiBold, color = Ink)
         Spacer(Modifier.height(4.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (label in PinLabel.entries.filter { it.group == group }) {
@@ -258,8 +257,8 @@ private fun LabelTile(label: PinLabel, selected: Boolean, modifier: Modifier, on
         Spacer(Modifier.height(4.dp))
         Text(
             stringResource(label.textResource),
-            fontSize = 11.sp,
-            lineHeight = 13.sp,
+            fontSize = MistyType.caption,
+            lineHeight = MistyType.captionLine,
             color = Ink,
             textAlign = TextAlign.Center,
             minLines = 2,

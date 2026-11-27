@@ -17,7 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mistysteps.app.maps.DownloadMeter
 import com.mistysteps.app.maps.PackEntry
 import com.mistysteps.app.maps.PackManager
@@ -72,7 +71,7 @@ fun DownloadProgress(id: String, state: PackState.Downloading, modifier: Modifie
             trackColor = Color(0xFFD5DAE8),
         )
         Spacer(Modifier.height(4.dp))
-        Text("${percent(state)}% · " + detailText(state, meter), color = Dusk, fontSize = 12.sp, lineHeight = 16.sp)
+        Text("${percent(state)}% · " + detailText(state, meter), color = Dusk, fontSize = MistyType.caption, lineHeight = MistyType.bodyLine)
     }
 }
 
@@ -97,7 +96,7 @@ fun DownloadPill(provinces: List<PackEntry>?, packs: PackManager, onClick: () ->
         shadowElevation = 4.dp,
     ) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Text(stringResource(Res.string.download_pill, entry.name), color = Ink, fontSize = 14.sp)
+            Text(stringResource(Res.string.download_pill, entry.name), color = Ink, fontSize = MistyType.body)
             Spacer(Modifier.height(6.dp))
             DownloadProgress(entry.id, state)
         }

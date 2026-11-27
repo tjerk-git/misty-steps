@@ -48,7 +48,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.layout.aspectRatio
@@ -147,11 +146,11 @@ private fun PostcardPages(ids: List<Long>, startId: Long, host: PostcardHost, on
             stringResource(Res.string.postcard_title),
             fontFamily = FontFamily.Serif,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 22.sp,
+            fontSize = MistyType.title,
             color = Color.White,
         )
         if (ids.size > 1) {
-            Text("${page + 1} / ${ids.size}", color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+            Text("${page + 1} / ${ids.size}", color = Color.White.copy(alpha = 0.7f), fontSize = MistyType.body, modifier = Modifier.padding(top = 2.dp))
         }
         Spacer(Modifier.height(14.dp))
         HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth(), pageSpacing = 16.dp) { index ->
@@ -175,7 +174,7 @@ private fun PostcardPages(ids: List<Long>, startId: Long, host: PostcardHost, on
                 colors = ButtonDefaults.buttonColors(containerColor = Ember, contentColor = Color.White),
             ) { Text(stringResource(Res.string.share)) }
         }
-        message?.let { Text(it, color = Color.White, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp)) }
+        message?.let { Text(it, color = Color.White, fontSize = MistyType.body, modifier = Modifier.padding(top = 8.dp)) }
         TextButton(onClick = onClose) { Text(stringResource(Res.string.postcard_close), color = Color.White) }
     }
 }

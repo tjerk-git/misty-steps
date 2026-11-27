@@ -41,7 +41,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mistysteps.app.resources.Res
 import com.mistysteps.app.resources.area_cleared_of
 import com.mistysteps.app.resources.area_earth
@@ -159,7 +158,7 @@ fun StatsScreen(
                     stringResource(Res.string.stats_title),
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 24.sp,
+                    fontSize = MistyType.title,
                     color = Ink,
                 )
             }
@@ -191,21 +190,21 @@ fun StatsScreen(
                 s.city?.let { AreaCard(it); Spacer(Modifier.height(12.dp)) }
                 s.country?.let { AreaCard(it); Spacer(Modifier.height(12.dp)) }
                 AreaCard(s.world) {
-                    Text(stringResource(Res.string.stats_plenty_left), color = Dusk, fontSize = 13.sp)
+                    Text(stringResource(Res.string.stats_plenty_left), color = Dusk, fontSize = MistyType.body)
                 }
                 s.note?.let {
                     Spacer(Modifier.height(16.dp))
-                    Text(stringResource(it.text), color = Dusk, fontSize = 14.sp)
+                    Text(stringResource(it.text), color = Dusk, fontSize = MistyType.body)
                 }
                 val shown = remember(walks, pinsByWalk) { walksToShow(walks, pinsByWalk.keys) }
                 if (shown.isNotEmpty()) {
                     Spacer(Modifier.height(24.dp))
-                    Text(stringResource(Res.string.stats_walks_header).uppercase(), fontSize = 11.sp, letterSpacing = 1.5.sp, color = Dusk)
+                    Text(stringResource(Res.string.stats_walks_header), fontSize = MistyType.body, fontWeight = FontWeight.SemiBold, color = Ink)
                     Spacer(Modifier.height(8.dp))
                     WalkLog(shown, pinsByWalk, showBattery, onOpenWalk)
                 }
                 Spacer(Modifier.height(24.dp))
-                Text(stringResource(Res.string.stats_places_header).uppercase(), fontSize = 11.sp, letterSpacing = 1.5.sp, color = Dusk)
+                Text(stringResource(Res.string.stats_places_header), fontSize = MistyType.body, fontWeight = FontWeight.SemiBold, color = Ink)
                 Spacer(Modifier.height(8.dp))
                 YourPlaces(allPins, onOpenPin)
             }
@@ -226,8 +225,8 @@ internal fun FeedbackRow(onFeedback: () -> Unit) {
     ) {
         Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(Res.string.feedback_row_title), color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                Text(stringResource(Res.string.feedback_row_sub), color = Dusk, fontSize = 12.sp)
+                Text(stringResource(Res.string.feedback_row_title), color = Ink, fontSize = MistyType.body, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(Res.string.feedback_row_sub), color = Dusk, fontSize = MistyType.caption)
             }
             Icon(Icons.Filled.Email, contentDescription = null, tint = Ink)
         }
@@ -246,9 +245,9 @@ internal fun MadeBy(versionName: String, onClick: () -> Unit) {
     ) {
         Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(Res.string.made_by_title), color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                Text(stringResource(Res.string.made_by_sub), color = Dusk, fontSize = 12.sp)
-                Text(stringResource(Res.string.version_app, versionName), color = Dusk, fontSize = 12.sp)
+                Text(stringResource(Res.string.made_by_title), color = Ink, fontSize = MistyType.body, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(Res.string.made_by_sub), color = Dusk, fontSize = MistyType.caption)
+                Text(stringResource(Res.string.version_app, versionName), color = Dusk, fontSize = MistyType.caption)
             }
             Icon(Icons.Filled.FavoriteBorder, contentDescription = null, tint = Ember)
         }
@@ -272,7 +271,7 @@ private fun WalkLog(walks: List<Session>, pinsByWalk: Map<Long, List<Pin>>, show
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text(formatDateTime(w.startTime), color = Ink, fontSize = 15.sp)
+                        Text(formatDateTime(w.startTime), color = Ink, fontSize = MistyType.body)
                         val running = w.endTime == null
                         val details = buildList {
                             add(if (running) stringResource(Res.string.walk_now) else formatDuration(w.endTime!! - w.startTime, durationText))
@@ -282,7 +281,7 @@ private fun WalkLog(walks: List<Session>, pinsByWalk: Map<Long, List<Pin>>, show
                                 add("battery ${w.batteryStart}% → ${w.batteryEnd}%")
                             }
                         }
-                        Text(details.joinToString(" · "), color = Dusk, fontSize = 12.sp)
+                        Text(details.joinToString(" · "), color = Dusk, fontSize = MistyType.caption)
                         pinsByWalk[w.id]?.let { walkPins ->
                             val (shown, more) = PinRules.walkBadge(walkPins)
                             Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -290,11 +289,11 @@ private fun WalkLog(walks: List<Session>, pinsByWalk: Map<Long, List<Pin>>, show
                                     PinIcon(label, 16)
                                     Spacer(Modifier.width(4.dp))
                                 }
-                                if (more > 0) Text("+$more", color = Dusk, fontSize = 12.sp)
+                                if (more > 0) Text("+$more", color = Dusk, fontSize = MistyType.caption)
                             }
                         }
                     }
-                    Text(formatDistance(w.distanceM), color = Ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                    Text(formatDistance(w.distanceM), color = Ink, fontSize = MistyType.body, fontWeight = FontWeight.SemiBold)
                 }
             }
             if (walks.size > RECENT_WALKS) {
@@ -327,7 +326,7 @@ private fun YourPlaces(pins: List<Pin>, onOpenPin: (Long) -> Unit) {
                 Text(
                     stringResource(Res.string.pins_empty),
                     color = Dusk,
-                    fontSize = 14.sp,
+                    fontSize = MistyType.body,
                     modifier = Modifier.padding(vertical = 8.dp),
                 )
             }
@@ -346,10 +345,10 @@ private fun YourPlaces(pins: List<Pin>, onOpenPin: (Long) -> Unit) {
                     Text(
                         "${stringResource(label.textResource)} (${labelPins.size})",
                         color = Ink,
-                        fontSize = 15.sp,
+                        fontSize = MistyType.body,
                         modifier = Modifier.weight(1f),
                     )
-                    Text(if (open == label) "–" else "+", color = Dusk, fontSize = 18.sp)
+                    Text(if (open == label) "–" else "+", color = Dusk, fontSize = MistyType.body)
                 }
                 if (open == label) {
                     for (pin in labelPins) {
@@ -365,13 +364,13 @@ private fun YourPlaces(pins: List<Pin>, onOpenPin: (Long) -> Unit) {
                             Text(
                                 pin.note ?: stringResource(pin.label.textResource),
                                 color = Ink,
-                                fontSize = 14.sp,
+                                fontSize = MistyType.body,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f),
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text(formatDate(pin.time), color = Dusk, fontSize = 12.sp)
+                            Text(formatDate(pin.time), color = Dusk, fontSize = MistyType.caption)
                         }
                     }
                 }
@@ -385,10 +384,10 @@ private fun YourPlaces(pins: List<Pin>, onOpenPin: (Long) -> Unit) {
 private fun FunFactsCard(lines: List<String>) {
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = Frost, shadowElevation = 2.dp) {
         Column(Modifier.padding(20.dp)) {
-            Text(stringResource(Res.string.facts_title).uppercase(), fontSize = 11.sp, letterSpacing = 1.5.sp, color = Dusk)
+            Text(stringResource(Res.string.facts_title), fontSize = MistyType.body, fontWeight = FontWeight.SemiBold, color = Ink)
             for (line in lines) {
                 Spacer(Modifier.height(10.dp))
-                Text(line, fontFamily = FontFamily.Serif, fontSize = 17.sp, lineHeight = 22.sp, color = Ink)
+                Text(line, fontFamily = FontFamily.Serif, fontSize = MistyType.body, lineHeight = MistyType.bodyLine, color = Ink)
             }
         }
     }
@@ -398,9 +397,9 @@ private fun FunFactsCard(lines: List<String>) {
 private fun SmallStat(label: String, value: String, modifier: Modifier = Modifier) {
     Surface(modifier, shape = RoundedCornerShape(20.dp), color = Frost, shadowElevation = 2.dp) {
         Column(Modifier.padding(16.dp)) {
-            Text(label.uppercase(), fontSize = 11.sp, letterSpacing = 1.5.sp, color = Dusk)
+            Text(label, fontSize = MistyType.body, fontWeight = FontWeight.SemiBold, color = Ink)
             Spacer(Modifier.height(4.dp))
-            Text(value, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = Ink)
+            Text(value, fontSize = MistyType.title, fontWeight = FontWeight.SemiBold, color = Ink)
         }
     }
 }
@@ -422,7 +421,7 @@ private fun NeighbourhoodCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(Modifier.height(14.dp).width(14.dp), color = Dusk, strokeWidth = 2.dp)
                         Spacer(Modifier.width(10.dp))
-                        Text(stringResource(Res.string.streets_counting), color = Dusk, fontSize = 13.sp)
+                        Text(stringResource(Res.string.streets_counting), color = Dusk, fontSize = MistyType.body)
                     }
                 }
             }
@@ -431,10 +430,10 @@ private fun NeighbourhoodCard(
             Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.height(18.dp).width(18.dp), color = Ink, strokeWidth = 2.dp)
                 Spacer(Modifier.width(12.dp))
-                Text(stringResource(Res.string.hood_finding), color = Dusk, fontSize = 14.sp)
+                Text(stringResource(Res.string.hood_finding), color = Dusk, fontSize = MistyType.body)
             }
         }
-        result.note != null -> Text(stringResource(result.note.text), color = Dusk, fontSize = 14.sp)
+        result.note != null -> Text(stringResource(result.note.text), color = Dusk, fontSize = MistyType.body)
         else -> Unit // no neighbourhoods mapped here
     }
 }
@@ -443,10 +442,10 @@ private fun NeighbourhoodCard(
 private fun ColumnScope.Streets(st: StreetStats) {
     if (st.total == 0) return
     Spacer(Modifier.height(16.dp))
-    Text(stringResource(Res.string.streets_header).uppercase(), fontSize = 11.sp, letterSpacing = 1.5.sp, color = Dusk)
+    Text(stringResource(Res.string.streets_header), fontSize = MistyType.body, fontWeight = FontWeight.SemiBold, color = Ink)
     Text(
         stringResource(Res.string.streets_walked, st.walked, st.total),
-        fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Ink,
+        fontSize = MistyType.body, fontWeight = FontWeight.SemiBold, color = Ink,
     )
     Spacer(Modifier.height(6.dp))
     LinearProgressIndicator(
@@ -459,17 +458,17 @@ private fun ColumnScope.Streets(st: StreetStats) {
     val next = st.toExplore.take(6)
     if (next.isNotEmpty()) {
         Spacer(Modifier.height(10.dp))
-        Text(stringResource(Res.string.streets_still), fontSize = 13.sp, color = Dusk)
+        Text(stringResource(Res.string.streets_still), fontSize = MistyType.body, color = Dusk)
         for (p in next) {
             Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-                Text(p.name, color = Ink, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                Text(p.name, color = Ink, fontSize = MistyType.body, modifier = Modifier.weight(1f))
                 if (p.walkedFraction > 0.05) {
-                    Text(stringResource(Res.string.streets_pct_walked, "${(p.walkedFraction * 100).toInt()}%"), color = Dusk, fontSize = 13.sp)
+                    Text(stringResource(Res.string.streets_pct_walked, "${(p.walkedFraction * 100).toInt()}%"), color = Dusk, fontSize = MistyType.body)
                 }
             }
         }
         if (st.toExplore.size > next.size) {
-            Text(stringResource(Res.string.streets_more, st.toExplore.size - next.size), color = Dusk, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+            Text(stringResource(Res.string.streets_more, st.toExplore.size - next.size), color = Dusk, fontSize = MistyType.body, modifier = Modifier.padding(top = 4.dp))
         }
     }
 }
@@ -478,15 +477,15 @@ private fun ColumnScope.Streets(st: StreetStats) {
 private fun AreaCard(stat: AreaStat, extra: @Composable ColumnScope.() -> Unit = {}) {
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = Frost, shadowElevation = 2.dp) {
         Column(Modifier.padding(20.dp)) {
-            Text(stringResource(stat.kind.label).uppercase(), fontSize = 11.sp, letterSpacing = 1.5.sp, color = Dusk)
-            Text(areaName(stat), fontFamily = FontFamily.Serif, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Ink)
+            Text(stringResource(stat.kind.label), fontSize = MistyType.body, fontWeight = FontWeight.SemiBold, color = Ink)
+            Text(areaName(stat), fontFamily = FontFamily.Serif, fontSize = MistyType.title, fontWeight = FontWeight.SemiBold, color = Ink)
             Spacer(Modifier.height(10.dp))
             val f = stat.fraction
             if (f == null) {
-                Text(stringResource(Res.string.stats_note_outside), color = Dusk, fontSize = 14.sp)
+                Text(stringResource(Res.string.stats_note_outside), color = Dusk, fontSize = MistyType.body)
             } else {
                 val oneInTemplate = stringResource(Res.string.area_one_in, "%s")
-                Text(formatShare(f) { oneInTemplate.replace("%s", it) }, fontFamily = FontFamily.Serif, fontSize = 34.sp, color = Ink)
+                Text(formatShare(f) { oneInTemplate.replace("%s", it) }, fontFamily = FontFamily.Serif, fontSize = MistyType.headline, color = Ink)
                 Spacer(Modifier.height(8.dp))
                 LinearProgressIndicator(
                     progress = { max(f.toFloat(), if (f > 0) 0.01f else 0f) },
@@ -499,7 +498,7 @@ private fun AreaCard(stat: AreaStat, extra: @Composable ColumnScope.() -> Unit =
                 Text(
                     stringResource(Res.string.area_cleared_of, formatArea(stat.clearedM2), formatArea(stat.totalM2!!)),
                     color = Dusk,
-                    fontSize = 13.sp,
+                    fontSize = MistyType.body,
                 )
             }
             extra()

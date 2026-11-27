@@ -1,6 +1,6 @@
 package com.mistysteps.app.record
 
-import com.mistysteps.app.data.FogConstants
+import com.mistysteps.app.data.FogSettings
 import com.mistysteps.app.data.TrailPoint
 import com.mistysteps.app.data.Trails
 import kotlin.math.ceil
@@ -67,15 +67,17 @@ class WalkRecorder {
         var newSegment = false
         var distance = 0.0
         if (prev == null) {
-            val radius = if (resumingAfterVehicle) FogConstants.CLEAR_RADIUS_M else FogConstants.START_CLEAR_RADIUS_M
+            val radius = if (resumingAfterVehicle) FogSettings.clearRadiusM else FogSettings.startRadiusM
             resumingAfterVehicle = false
             points += TrailPoint(fix.lat, fix.lon, fix.timeMs, radius, sessionId)
             newSegment = true
         } else {
+            val radius = FogSettings.clearRadiusM
             val d = Trails.approxDistanceM(prev.lat, prev.lon, fix.lat, fix.lon)
             if (d < MIN_STEP_M) return null
             if (d <= MAX_FILL_GAP_M) {
-                val steps = ceil(d / FILL_STEP_M).toInt()
+                // Spots never sit further apart than the clearing is wide, or a small radius would leave gaps.
+                val steps = ceil(d / minOf(FILL_STEP_M, radius)).toInt()
                 // Go the short way round when stepping across the 180 degree meridian.
                 var dLon = fix.lon - prev.lon
                 if (dLon > 180) dLon -= 360
@@ -86,6 +88,7 @@ class WalkRecorder {
                         prev.lat + (fix.lat - prev.lat) * f,
                         wrapLon(prev.lon + dLon * f),
                         prev.timeMs + ((fix.timeMs - prev.timeMs) * f).toLong(),
+                        radius,
                         sessionId = sessionId,
                     )
                 }
@@ -93,7 +96,7 @@ class WalkRecorder {
             } else {
                 newSegment = true // too far to have walked: don't draw a line across the jump
             }
-            points += TrailPoint(fix.lat, fix.lon, fix.timeMs, sessionId = sessionId)
+            points += TrailPoint(fix.lat, fix.lon, fix.timeMs, radius, sessionId)
         }
         last = fix
         return RecorderStep(points, newSegment, distance)

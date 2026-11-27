@@ -1,6 +1,7 @@
 package com.mistysteps.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,7 +25,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mistysteps.app.data.BackupCounts
 import com.mistysteps.app.data.BackupFailure
 import com.mistysteps.app.data.BackupHost
@@ -84,9 +84,9 @@ fun BackupCard(host: BackupHost, onImported: () -> Unit) {
 
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = Frost, shadowElevation = 2.dp) {
         Column(Modifier.padding(20.dp)) {
-            Text(stringResource(Res.string.backup_title).uppercase(), fontSize = 11.sp, letterSpacing = 1.5.sp, color = Dusk)
+            Text(stringResource(Res.string.backup_title), fontSize = MistyType.body, fontWeight = FontWeight.SemiBold, color = Ink)
             Spacer(Modifier.height(4.dp))
-            Text(stringResource(Res.string.backup_intro), color = Ink, fontSize = 14.sp, lineHeight = 20.sp)
+            Text(stringResource(Res.string.backup_intro), color = Ink, fontSize = MistyType.body, lineHeight = MistyType.bodyLine)
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(
@@ -107,9 +107,9 @@ fun BackupCard(host: BackupHost, onImported: () -> Unit) {
                 ) { Text(stringResource(Res.string.backup_import)) }
             }
             if (recording) {
-                Text(stringResource(Res.string.backup_stop_to_import), color = Dusk, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+                Text(stringResource(Res.string.backup_stop_to_import), color = Dusk, fontSize = MistyType.caption, modifier = Modifier.padding(top = 6.dp))
             }
-            message?.let { Text(it, color = Ink, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp)) }
+            message?.let { Text(it, color = Ink, fontSize = MistyType.body, modifier = Modifier.padding(top = 8.dp)) }
         }
     }
 

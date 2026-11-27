@@ -18,7 +18,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mistysteps.app.resources.Res
 import com.mistysteps.app.resources.data_download
 import com.mistysteps.app.resources.maps_add
@@ -48,7 +47,7 @@ import com.mistysteps.app.maps.formatSize
 fun OfferCard(province: Province, entry: PackEntry, onDownload: () -> Unit, onNotNow: () -> Unit, modifier: Modifier = Modifier) {
     Surface(modifier, shape = RoundedCornerShape(20.dp), color = Frost, shadowElevation = 4.dp) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Text(stringResource(Res.string.offer_card, province.name, formatSize(entry.totalBytes)), color = Ink, fontSize = 15.sp)
+            Text(stringResource(Res.string.offer_card, province.name, formatSize(entry.totalBytes)), color = Ink, fontSize = MistyType.body)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = onNotNow) { Text(stringResource(Res.string.not_now), color = Dusk) }
                 TextButton(onClick = onDownload) { Text(stringResource(Res.string.data_download), color = Ember) }
@@ -69,10 +68,10 @@ fun YourMapsCard(provinces: List<PackEntry>?, packs: PackManager, onAdd: () -> U
             for ((entry, state) in rows) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(entry.name, color = Ink, fontSize = 16.sp)
-                        Text(statusText(state, entry), color = if (state is PackState.Failed) Ember else Dusk, fontSize = 12.sp)
+                        Text(entry.name, color = Ink, fontSize = MistyType.body)
+                        Text(statusText(state, entry), color = if (state is PackState.Failed) Ember else Dusk, fontSize = MistyType.caption)
                         if ((state is PackState.Ready || state is PackState.UpdateAvailable) && packs.hasStats(entry.id)) {
-                            Text(stringResource(Res.string.maps_streets_ready), color = Dusk, fontSize = 12.sp)
+                            Text(stringResource(Res.string.maps_streets_ready), color = Dusk, fontSize = MistyType.caption)
                         }
                     }
                     if (state is PackState.UpdateAvailable) {
@@ -89,12 +88,12 @@ fun YourMapsCard(provinces: List<PackEntry>?, packs: PackManager, onAdd: () -> U
                 Text(
                     stringResource(if (provinces == null) Res.string.picker_offline else Res.string.picker_later),
                     color = Dusk,
-                    fontSize = 14.sp,
+                    fontSize = MistyType.body,
                     modifier = Modifier.padding(bottom = 4.dp),
                 )
             }
             if (needsAppUpdate) {
-                Text(stringResource(Res.string.maps_update_app), color = Ember, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+                Text(stringResource(Res.string.maps_update_app), color = Ember, fontSize = MistyType.body, modifier = Modifier.padding(top = 8.dp))
             }
             if (provinces != null) {
                 Spacer(Modifier.height(8.dp))

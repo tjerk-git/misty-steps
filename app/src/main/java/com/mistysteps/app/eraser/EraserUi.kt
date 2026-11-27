@@ -1,6 +1,7 @@
 package com.mistysteps.app.eraser
 
 import androidx.compose.foundation.layout.Arrangement
+import com.mistysteps.app.ui.MistyType
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,7 +24,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.mistysteps.app.R
 import com.mistysteps.app.ui.Dusk
@@ -72,19 +72,19 @@ fun EraserSheet(priceText: String?, tasteUsed: Boolean, onBuy: () -> Unit, onNot
                     stringResource(R.string.eraser_sheet_title),
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 22.sp,
+                    fontSize = MistyType.title,
                     color = Ink,
                 )
                 if (tasteUsed) {
                     Spacer(Modifier.height(8.dp))
-                    Text(stringResource(R.string.eraser_taste_used), fontSize = 14.sp, color = Ember)
+                    Text(stringResource(R.string.eraser_taste_used), fontSize = MistyType.body, color = Ember)
                 }
                 Spacer(Modifier.height(12.dp))
-                Text(stringResource(R.string.eraser_sheet_body), fontSize = 15.sp, lineHeight = 21.sp, color = Ink)
+                Text(stringResource(R.string.eraser_sheet_body), fontSize = MistyType.body, lineHeight = MistyType.bodyLine, color = Ink)
                 if (priceText == null) {
                     // No price yet: Play is out of reach (or this build has no store). Say so quietly instead of offering a dead button.
                     Spacer(Modifier.height(12.dp))
-                    Text(stringResource(R.string.eraser_unavailable), fontSize = 13.sp, color = Dusk)
+                    Text(stringResource(R.string.eraser_unavailable), fontSize = MistyType.body, color = Dusk)
                 }
                 Spacer(Modifier.height(20.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {

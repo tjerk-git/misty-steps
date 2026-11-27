@@ -38,7 +38,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mistysteps.app.resources.Res
 import com.mistysteps.app.resources.onboarding_1_body
 import com.mistysteps.app.resources.onboarding_1_title
@@ -96,15 +95,15 @@ fun OnboardingScreen(onDone: () -> Unit, onSkip: () -> Unit, startPage: Int = 0)
                     stringResource(titles[page]),
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 28.sp,
-                    lineHeight = 34.sp,
+                    fontSize = MistyType.headline,
+                    lineHeight = MistyType.titleLine,
                     color = Ink,
                     textAlign = TextAlign.Start,
                 )
                 // Paragraphs are separated by a blank line in the string.
                 stringResource(bodies[page]).split("\n\n").forEach { paragraph ->
                     Spacer(Modifier.height(12.dp))
-                    Text(paragraph, fontSize = 17.sp, lineHeight = 24.sp, color = Dusk, textAlign = TextAlign.Start)
+                    Text(paragraph, fontSize = MistyType.body, lineHeight = MistyType.bodyLine, color = Dusk, textAlign = TextAlign.Start)
                 }
             }
             Spacer(Modifier.weight(1f))
@@ -121,7 +120,7 @@ fun OnboardingScreen(onDone: () -> Unit, onSkip: () -> Unit, startPage: Int = 0)
             ) {
                 Text(
                     stringResource(if (page < PAGES - 1) Res.string.onboarding_next else Res.string.onboarding_choose),
-                    fontSize = 16.sp,
+                    fontSize = MistyType.body,
                 )
             }
         }

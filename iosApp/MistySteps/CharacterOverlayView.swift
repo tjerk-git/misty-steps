@@ -66,7 +66,7 @@ final class CharacterOverlayView: UIView {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         let metersPerPoint = map.metersPerPoint(atLatitude: l.coordinate.latitude)
-        let r = CGFloat(FogConstants.shared.CLEAR_RADIUS_M / max(metersPerPoint, 0.01))
+        let r = CGFloat(FogSettings.shared.clearRadiusM / max(metersPerPoint, 0.01))
         ring.path = UIBezierPath(ovalIn: CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r)).cgPath
         shadow.path = UIBezierPath(ovalIn: CGRect(x: p.x - spriteSize * 0.28, y: p.y - spriteSize * 0.07,
                                                  width: spriteSize * 0.56, height: spriteSize * 0.14)).cgPath

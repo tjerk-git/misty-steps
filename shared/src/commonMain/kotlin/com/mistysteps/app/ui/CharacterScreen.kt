@@ -71,7 +71,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mistysteps.app.character.Character
 import com.mistysteps.app.character.Characters
 import kotlinx.coroutines.delay
@@ -104,13 +103,13 @@ fun CharacterSheet(onClose: () -> Unit) {
                 stringResource(Res.string.characters_title),
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 24.sp,
+                fontSize = MistyType.title,
                 color = Ink,
             )
             Text(
                 stringResource(Res.string.characters_sub),
                 color = Dusk,
-                fontSize = 14.sp,
+                fontSize = MistyType.body,
                 modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
             )
             // A handful of characters: plain rows, no lazy list needed.
@@ -170,7 +169,7 @@ private fun CharacterCard(
                     custom ?: species,
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 17.sp,
+                    fontSize = MistyType.body,
                     color = Ink,
                     modifier = Modifier.weight(1f, fill = false),
                 )
@@ -184,12 +183,12 @@ private fun CharacterCard(
                 }
             }
             // With your own name on the card, the species stays visible underneath.
-            if (custom != null) Text(species, fontSize = 12.sp, color = Dusk)
+            if (custom != null) Text(species, fontSize = MistyType.caption, color = Dusk)
             if (renaming) RenameDialog(character.id, species, custom) { renaming = false }
             Text(
                 characterText(character, "blurb", character.blurb),
-                fontSize = 12.sp,
-                lineHeight = 15.sp,
+                fontSize = MistyType.caption,
+                lineHeight = MistyType.captionLine,
                 color = Dusk,
                 textAlign = TextAlign.Center,
             )

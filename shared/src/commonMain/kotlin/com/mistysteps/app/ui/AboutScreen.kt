@@ -36,7 +36,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mistysteps.app.resources.Res
 import com.mistysteps.app.resources.about_credits
 import com.mistysteps.app.resources.about_feedback_button
@@ -84,7 +83,7 @@ fun AboutScreen(versionName: String, feedbackDetails: String, onClose: () -> Uni
                     stringResource(Res.string.about_title),
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 24.sp,
+                    fontSize = MistyType.title,
                     color = Ink,
                 )
             }
@@ -104,11 +103,11 @@ fun AboutScreen(versionName: String, feedbackDetails: String, onClose: () -> Uni
 
             Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = Frost, shadowElevation = 2.dp) {
                 Column(Modifier.padding(20.dp)) {
-                    Text(stringResource(Res.string.about_maker), color = Ink, fontSize = 16.sp, lineHeight = 22.sp)
+                    Text(stringResource(Res.string.about_maker), color = Ink, fontSize = MistyType.body, lineHeight = MistyType.bodyLine)
                     Spacer(Modifier.height(12.dp))
-                    Text(stringResource(Res.string.about_why), color = Ink, fontSize = 16.sp, lineHeight = 22.sp)
+                    Text(stringResource(Res.string.about_why), color = Ink, fontSize = MistyType.body, lineHeight = MistyType.bodyLine)
                     Spacer(Modifier.height(12.dp))
-                    Text(stringResource(Res.string.about_promise), color = Dusk, fontSize = 14.sp, lineHeight = 20.sp)
+                    Text(stringResource(Res.string.about_promise), color = Dusk, fontSize = MistyType.body, lineHeight = MistyType.bodyLine)
                     TextButton(onClick = { open(STUDIO_URL) }, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
                         Text("potloodgum.com", color = Ember)
                     }
@@ -119,7 +118,7 @@ fun AboutScreen(versionName: String, feedbackDetails: String, onClose: () -> Uni
 
             Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = Frost, shadowElevation = 2.dp) {
                 Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(Res.string.about_feedback_text), color = Ink, fontSize = 16.sp, lineHeight = 22.sp)
+                    Text(stringResource(Res.string.about_feedback_text), color = Ink, fontSize = MistyType.body, lineHeight = MistyType.bodyLine)
                     Spacer(Modifier.height(14.dp))
                     androidx.compose.material3.OutlinedButton(
                         onClick = {
@@ -129,17 +128,17 @@ fun AboutScreen(versionName: String, feedbackDetails: String, onClose: () -> Uni
                         },
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = Ink),
-                    ) { Text(stringResource(Res.string.about_feedback_button), fontSize = 16.sp) }
+                    ) { Text(stringResource(Res.string.about_feedback_button), fontSize = MistyType.body) }
                     if (mailFailed) {
                         Spacer(Modifier.height(8.dp))
-                        Text(stringResource(Res.string.no_mail_app, FEEDBACK_EMAIL), color = Dusk, fontSize = 13.sp)
+                        Text(stringResource(Res.string.no_mail_app, FEEDBACK_EMAIL), color = Dusk, fontSize = MistyType.body)
                     }
                 }
             }
             Spacer(Modifier.height(24.dp))
-            Text(stringResource(Res.string.about_credits), color = Dusk, fontSize = 12.sp, lineHeight = 16.sp)
+            Text(stringResource(Res.string.about_credits), color = Dusk, fontSize = MistyType.caption, lineHeight = MistyType.bodyLine)
             Spacer(Modifier.height(6.dp))
-            Text(stringResource(Res.string.version_plain, versionName), color = Dusk, fontSize = 12.sp)
+            Text(stringResource(Res.string.version_plain, versionName), color = Dusk, fontSize = MistyType.caption)
             Spacer(Modifier.height(16.dp))
         }
     }

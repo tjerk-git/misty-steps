@@ -2,6 +2,14 @@ import Shared
 import SwiftUI
 
 /// The colours of the Android theme (Theme.kt).
+/// The type scale: golden ratio (1.618) around a 16 pt body, same four sizes as the Android app. Never all caps.
+enum MistyType {
+    static let caption: CGFloat = 16 / 1.618
+    static let body: CGFloat = 16
+    static let title: CGFloat = 16 * 1.618
+    static let headline: CGFloat = 16 * 1.618 * 1.618
+}
+
 enum Misty {
     static let ink = Color(red: 0x2E / 255, green: 0x35 / 255, blue: 0x50 / 255)
     static let dusk = Color(red: 0x5B / 255, green: 0x6B / 255, blue: 0x8C / 255)
@@ -49,11 +57,11 @@ struct HubView: View {
     private func pillText(_ p: PillContent) -> some View {
         VStack(spacing: 2) {
             Text(p.value)
-                .font(.system(size: 26, weight: .semibold, design: .serif))
+                .font(.system(size: MistyType.title, weight: .semibold, design: .serif))
                 .foregroundStyle(Misty.ink)
-            Text(p.caption).font(.system(size: 12)).foregroundStyle(Misty.dusk)
+            Text(p.caption).font(.system(size: MistyType.caption)).foregroundStyle(Misty.dusk)
             if let place = p.place {
-                Text(place).font(.system(size: 12)).foregroundStyle(Misty.dusk)
+                Text(place).font(.system(size: MistyType.caption)).foregroundStyle(Misty.dusk)
             }
         }
         .multilineTextAlignment(.center)
@@ -86,7 +94,7 @@ struct HubView: View {
             if let banner {
                 Button { banner.onTap?() } label: {
                     Text(banner.text)
-                        .font(.system(size: 13)).lineSpacing(3).multilineTextAlignment(.center)
+                        .font(.system(size: MistyType.body)).lineSpacing(3).multilineTextAlignment(.center)
                         .foregroundStyle(Misty.ink)
                         .padding(.horizontal, 16).padding(.vertical, 10)
                         .background(Misty.frost, in: RoundedRectangle(cornerRadius: 20))
@@ -143,19 +151,19 @@ struct HubView: View {
                 }
                 VStack(spacing: 10) {
                     Text(IosTextsKt.placePinHintText())
-                        .font(.system(size: 12)).foregroundStyle(Misty.ink)
+                        .font(.system(size: MistyType.caption)).foregroundStyle(Misty.ink)
                         .padding(.horizontal, 14).padding(.vertical, 8)
                         .background(Misty.frost, in: RoundedRectangle(cornerRadius: 16))
                         .shadow(color: .black.opacity(0.15), radius: 4, y: 2)
                     HStack(spacing: 8) {
                         Button(action: onCancelPlacing) {
-                            Text(IosTextsKt.placePinCancelText()).font(.system(size: 15)).foregroundStyle(Misty.dusk)
+                            Text(IosTextsKt.placePinCancelText()).font(.system(size: MistyType.body)).foregroundStyle(Misty.dusk)
                                 .padding(.horizontal, 16).frame(height: 56)
                                 .background(Misty.frost, in: Capsule())
                                 .shadow(color: .black.opacity(0.2), radius: 5, y: 3)
                         }
                         Button(action: onDropPin) {
-                            Text(IosTextsKt.placePinConfirmText()).font(.system(size: 16, weight: .semibold)).foregroundStyle(.white)
+                            Text(IosTextsKt.placePinConfirmText()).font(.system(size: MistyType.body, weight: .semibold)).foregroundStyle(.white)
                                 .padding(.horizontal, 24).frame(height: 56)
                                 .background(Misty.accent, in: Capsule())
                                 .shadow(color: .black.opacity(0.25), radius: 5, y: 3)
@@ -172,10 +180,10 @@ struct HubView: View {
                 HStack(spacing: recording ? 12 : 8) {
                     if recording {
                         PulsingDot()
-                        Text(IosTextsKt.stopWanderingText()).font(.system(size: 16))
+                        Text(IosTextsKt.stopWanderingText()).font(.system(size: MistyType.body))
                     } else {
                         Image(systemName: "play.fill").font(.system(size: 16))
-                        Text(IosTextsKt.startWanderingText()).font(.system(size: 16))
+                        Text(IosTextsKt.startWanderingText()).font(.system(size: MistyType.body))
                     }
                 }
                 .foregroundStyle(.white)
@@ -190,7 +198,7 @@ struct HubView: View {
 
             // Required by the OpenStreetMap tile usage policy.
             Text("\u{00A9} OpenStreetMap contributors")
-                .font(.system(size: 10)).foregroundStyle(Misty.dusk)
+                .font(.system(size: MistyType.caption)).foregroundStyle(Misty.dusk)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 .padding(.bottom, 4).allowsHitTesting(false)
         }

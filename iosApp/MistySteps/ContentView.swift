@@ -123,7 +123,7 @@ struct ContentView: View {
             OffscreenPointerLayer(model: pointerModel, onTap: locate)
             if debugStrip {
                 Text("pack \(packText) | spots \(fog.count) | \(mapStatus)")
-                    .font(.system(size: 10)).padding(6)
+                    .font(.system(size: MistyType.caption)).padding(6)
                     .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 10))
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).padding(.bottom, 90).allowsHitTesting(false)
             }
@@ -136,9 +136,9 @@ struct ContentView: View {
             if let d = packs.active {
                 Button { pickerPreselect = []; app.route = .picker } label: {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(IosTextsKt.downloadPillText(name: d.name)).font(.system(size: 14)).foregroundStyle(Misty.ink)
+                        Text(IosTextsKt.downloadPillText(name: d.name)).font(.system(size: MistyType.body)).foregroundStyle(Misty.ink)
                         ProgressView(value: d.fraction).tint(Misty.ink)
-                        Text(d.detail).font(.system(size: 12)).foregroundStyle(Misty.dusk)
+                        Text(d.detail).font(.system(size: MistyType.caption)).foregroundStyle(Misty.dusk)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16).padding(.vertical, 12)
@@ -152,7 +152,7 @@ struct ContentView: View {
             if let offer {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(IosTextsKt.offerCardText(province: offer.province.name, bytes: offer.entry.map.bytes))
-                        .font(.system(size: 15)).foregroundStyle(Misty.ink)
+                        .font(.system(size: MistyType.body)).foregroundStyle(Misty.ink)
                     HStack(spacing: 4) {
                         Spacer()
                         Button(IosTextsKt.notNowText()) {
@@ -161,7 +161,7 @@ struct ContentView: View {
                         }.foregroundStyle(Misty.dusk)
                         Button(IosTextsKt.dataDownloadText()) { pickerPreselect = [offer.province.id]; app.route = .picker }
                             .foregroundStyle(Misty.ember)
-                    }.font(.system(size: 14, weight: .medium)).padding(.horizontal, 4)
+                    }.font(.system(size: MistyType.body, weight: .medium)).padding(.horizontal, 4)
                 }
                 .padding(.horizontal, 16).padding(.vertical, 12)
                 .background(Misty.frost, in: RoundedRectangle(cornerRadius: 20))
@@ -170,7 +170,7 @@ struct ContentView: View {
                 .padding(.horizontal, 84).padding(.bottom, 112)
             }
             if let hint {
-                Text(hint).font(.system(size: 13)).foregroundStyle(Misty.ink).padding(.horizontal, 16).padding(.vertical, 10)
+                Text(hint).font(.system(size: MistyType.body)).foregroundStyle(Misty.ink).padding(.horizontal, 16).padding(.vertical, 10)
                     .background(Misty.frost, in: Capsule()).shadow(color: .black.opacity(0.15), radius: 4, y: 2)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).padding(.bottom, 100).allowsHitTesting(false)
             }

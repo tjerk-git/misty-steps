@@ -23,7 +23,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.mistysteps.app.announce.RatAnnouncement
 import com.mistysteps.app.character.Characters
@@ -65,15 +64,15 @@ fun RatCard(onTry: () -> Unit, onLater: () -> Unit) {
                     stringResource(Res.string.rat_card_title),
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 24.sp,
+                    fontSize = MistyType.title,
                     color = Ink,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
                     stringResource(Res.string.rat_card_body),
-                    fontSize = 15.sp,
-                    lineHeight = 20.sp,
+                    fontSize = MistyType.body,
+                    lineHeight = MistyType.bodyLine,
                     color = Dusk,
                     textAlign = TextAlign.Center,
                 )

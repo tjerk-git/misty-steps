@@ -5,7 +5,7 @@ import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.RectF
 import android.os.SystemClock
-import com.mistysteps.app.data.FogStore
+import com.mistysteps.app.data.FogSettings
 import com.mistysteps.app.data.Trails
 import com.mistysteps.app.map.Fix
 import com.mistysteps.app.map.MapProjection
@@ -36,7 +36,7 @@ class CharacterPainter(private val density: Float, private val fix: () -> Fix?) 
 
         val p = proj.toScreen(where.lat, where.lon)
         // The clearing radius, so you can see how much mist a step takes away.
-        val ring = proj.metersToPixels(FogStore.CLEAR_RADIUS_M, where.lat)
+        val ring = proj.metersToPixels(FogSettings.clearRadiusM, where.lat)
         canvas.drawCircle(p.x, p.y, ring, ringFill)
         canvas.drawCircle(p.x, p.y, ring, ringEdge)
 

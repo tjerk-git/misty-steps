@@ -1,6 +1,7 @@
 package com.mistysteps.app.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,7 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mistysteps.app.resources.Res
 import com.mistysteps.app.resources.usage_body
 import com.mistysteps.app.resources.usage_close
@@ -43,14 +43,14 @@ fun UsageCountsCard(optedIn: Boolean, onOptedInChange: (Boolean) -> Unit, versio
 
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = Frost, shadowElevation = 2.dp) {
         Column(Modifier.padding(20.dp)) {
-            Text(stringResource(Res.string.usage_title).uppercase(), fontSize = 11.sp, letterSpacing = 1.5.sp, color = Dusk)
+            Text(stringResource(Res.string.usage_title), fontSize = MistyType.body, fontWeight = FontWeight.SemiBold, color = Ink)
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(Res.string.usage_body),
                     color = Ink,
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp,
+                    fontSize = MistyType.body,
+                    lineHeight = MistyType.bodyLine,
                     modifier = Modifier.weight(1f).padding(end = 12.dp),
                 )
                 Switch(
@@ -72,7 +72,7 @@ fun UsageCountsCard(optedIn: Boolean, onOptedInChange: (Boolean) -> Unit, versio
                     Text(
                         OpenPing.payload(versionName.substringBefore("-")),
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 14.sp,
+                        fontSize = MistyType.body,
                     )
                     Spacer(Modifier.height(12.dp))
                     Text(stringResource(Res.string.usage_sent_note))
