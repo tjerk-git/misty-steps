@@ -16,7 +16,8 @@ git describe --tags --abbrev=0                 # last release tag, e.g. v1.0.1
 git log <last-tag>..HEAD --oneline
 ```
 
-Sort the changes into what a user notices (new features, fixes, things that look or feel different)
+Start from `releases.md` ("Next release"): it lists what was kept for this release. Check it against the log,
+and add anything missing. Sort the changes into what a user notices (new features, fixes, things that look or feel different)
 and what they don't (refactors, tooling, docs). If nothing user-facing changed, say so and ask
 whether a release is still wanted.
 
@@ -41,6 +42,9 @@ The next versionCode is `versionCode` in `version.properties` plus 1. Write
 Show it to the user and let them adjust it.
 
 ## 4. Commit everything else
+
+Move the "Next release" section of `releases.md` down under its version, versionCode and date, and start a fresh,
+empty "Next release" section above it. Commit that with the changelog.
 
 `tools/release.sh` refuses to run with uncommitted changes, apart from that changelog. Commit
 pending work first (normal commit rules: only when the user wants it committed).

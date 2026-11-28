@@ -1,0 +1,23 @@
+# Releases
+
+One release every two weeks (reminder in Todododo, every other Thursday from 2026-12-10). New work is
+kept for the next release: add each change under "Next release" as it lands, in the same commit when
+you can. At release time, `/fdroid-release` turns the list into the user-facing changelog, then moves
+the section down under its version and date. Older releases: see "Releases" in `workflow.md`.
+
+## Next release (planned 2026-12-10, probably 1.9.0)
+
+Branch `clear-radius-typography` (commit e69e8a5), not merged to main yet.
+
+- **New: Mist cleared setting.** You > Settings has a slider: very little (10 m), medium (25 m) or a lot (50 m). Pixel art of each end and the distance under each stop. New steps only; old spots keep their size. Android and iPhone.
+- **Changed default:** a step now clears 25 m (was a fixed 50 m). Existing users drop to medium until they move the slider. Say so in the changelog.
+- **Changed: type.** All text follows one golden-ratio scale (9.9, 16, 25.9, 41.9) and nothing is in all caps. Card titles and section headers are body size, semibold. Fine print (hints, small labels) is smaller than before.
+- **Internal:** recorder places spots at most one radius apart, so a small radius leaves no gaps. `FogSettings` and `MistyType` in `shared`.
+- **Not yet tried on a real phone:** the slider, the ring and the type (Pixel test planned 2026-11-29). iPhone: needs a TestFlight build.
+
+## 1.8.0 (versionCode 14), 2026-11-26
+
+- Note when you tap Start wandering: lock your phone and put it in your pocket, it keeps recording.
+- Notification after 10 minutes standing still while wandering.
+- Fun facts compare you with Dutch things only.
+- Release builds use R8 shrinking and obfuscation (not visible to users).
