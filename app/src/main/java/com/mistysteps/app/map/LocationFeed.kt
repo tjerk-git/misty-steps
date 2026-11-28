@@ -27,7 +27,9 @@ class LocationFeed(context: Context) : LocationSource {
 
     private val listener = object : LocationListener {
         override fun onLocationChanged(location: Location) = offer(location)
-        override fun onProviderEnabled(provider: String) = Unit
+        override fun onProviderEnabled(provider: String) {
+            if (provider == LocationManager.GPS_PROVIDER) start()
+        }
         override fun onProviderDisabled(provider: String) = Unit
         @Deprecated("Required on API < 29") override fun onStatusChanged(p: String?, s: Int, e: Bundle?) = Unit
     }
@@ -48,11 +50,11 @@ class LocationFeed(context: Context) : LocationSource {
     @SuppressLint("MissingPermission")
     override fun start() {
         if (listening) return
+        // Only count as listening once registered; with GPS off a later call (a locate tap) tries again.
+        if (!manager.isProviderEnabled(LocationManager.GPS_PROVIDER)) return
+        manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 2_000L, 0f, listener)
         listening = true
-        if (manager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-            manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 2_000L, 0f, listener)
-            manager.getLastKnownLocation(LocationManager.GPS_PROVIDER)?.let(::offer)
-        }
+        manager.getLastKnownLocation(LocationManager.GPS_PROVIDER)?.let(::offer)
     }
 
     override fun stop() {
