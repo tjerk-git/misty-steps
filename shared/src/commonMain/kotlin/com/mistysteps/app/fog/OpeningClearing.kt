@@ -14,6 +14,12 @@ object OpeningClearing {
      */
     const val MIN_RADIUS_DP = 40f
 
+    /** A position rougher than this (a coarse network fix) does not open the mist: it would open it in the wrong place. */
+    const val MAX_ACCURACY_M = 150f
+
+    /** Whether a position with this accuracy (null: unknown) is good enough to show the clearing. */
+    fun accurateEnough(accuracyM: Float?): Boolean = accuracyM == null || accuracyM <= MAX_ACCURACY_M
+
     /** The radius to draw: the real start radius in pixels, but never less than [minPx] (the minimum in pixels). */
     fun radiusPx(realPx: Float, minPx: Float): Float = if (realPx > minPx) realPx else minPx
 

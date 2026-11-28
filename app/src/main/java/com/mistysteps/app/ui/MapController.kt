@@ -89,7 +89,7 @@ class MapController(context: Context) {
     private fun updatePreview() {
         val now = System.currentTimeMillis()
         val here = LocateRules.usablePosition(currentFix(now), if (allowApprox) approxFix(now) else null, now)
-        val show = here != null && OpeningClearing.visible(
+        val show = here != null && OpeningClearing.accurateEnough(here.accuracy) && OpeningClearing.visible(
             hasPosition = true,
             recording = FogStore.session != null,
             sessionHasSpots = FogStore.sessionHasSpots,

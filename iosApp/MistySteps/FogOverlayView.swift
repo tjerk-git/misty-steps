@@ -96,7 +96,12 @@ final class FogOverlayView: UIView {
 
     /// Shows or hides the opening clearing for the newest fix: only on fog, only while the walk has no spot yet, only for a recent fix.
     func updatePreview(_ location: CLLocation?) {
-        guard let l = location, abs(l.timestamp.timeIntervalSinceNow) <= 30 else { setPreview(nil); return }
+        // Core Location reports when something changes, so a still phone may be quiet for a while: once the clearing shows, keep it
+        // for two minutes; to open it the fix must be recent (30 s) and good enough.
+        let maxAge: TimeInterval = previewSpot == nil ? 30 : 120
+        guard let l = location, abs(l.timestamp.timeIntervalSinceNow) <= maxAge, l.horizontalAccuracy >= 0,
+              OpeningClearing.shared.accurateEnough(accuracyM: KotlinFloat(value: Float(l.horizontalAccuracy)))
+        else { setPreview(nil); return }
         let cleared = PinRules.shared.isCleared(index: model.index, lat: l.coordinate.latitude, lon: l.coordinate.longitude)
         let show = OpeningClearing.shared.visible(hasPosition: true, recording: model.session != nil,
                                                   sessionHasSpots: model.sessionHasSpots, clearedHere: cleared)
@@ -105,6 +110,8 @@ final class FogOverlayView: UIView {
 
     private func setPreview(_ at: CLLocationCoordinate2D?) {
         if at == nil && previewSpot == nil { return }
+        // Same place (to about a metre): nothing to rebuild. The drift tick keeps the mask in step while the clearing is opening.
+        if let old = previewSpot, let new = at, abs(old.latitude - new.latitude) < 1e-5, abs(old.longitude - new.longitude) < 1e-5 { return }
         if previewSpot == nil { previewShownAt = CACurrentMediaTime() }
         previewSpot = at
         previewDirty = true

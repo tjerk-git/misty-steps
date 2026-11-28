@@ -14,7 +14,7 @@ import org.jetbrains.compose.resources.getString
 /**
  * What the iPhone shows for a locate tap, from the same rules as Android ([LocateRules]): a [message] for the slot at the
  * bottom (null: nothing), [busy] while the button shows a spinner, [notFound] when it gave up, and [fly] when the camera should
- * go to the newest fix now (a fix older than 10 seconds never moves the camera).
+ * go to the newest fix now (the caller decides what counts as fresh by the [fixTimeMs] it passes).
  */
 class LocateUi(val message: String?, val busy: Boolean, val notFound: Boolean, val fly: Boolean)
 

@@ -75,4 +75,16 @@ class OpeningClearingTest {
     fun minimumIsAFewFingerWidthsOfLantern() {
         assertTrue(OpeningClearing.MIN_RADIUS_DP in 30f..60f)
     }
+
+    @Test
+    fun aRoughPositionDoesNotOpenTheMist() {
+        assertFalse(OpeningClearing.accurateEnough(OpeningClearing.MAX_ACCURACY_M + 1f))
+    }
+
+    @Test
+    fun aGoodOrUnknownAccuracyDoes() {
+        assertTrue(OpeningClearing.accurateEnough(OpeningClearing.MAX_ACCURACY_M))
+        assertTrue(OpeningClearing.accurateEnough(12f))
+        assertTrue(OpeningClearing.accurateEnough(null))
+    }
 }

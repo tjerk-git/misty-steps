@@ -115,17 +115,21 @@ struct ContentView: View {
     /// After a tap on the locate button: go to a fresh fix as soon as there is one (never to an old one), and say what is going on.
     private func runLocate() async {
         guard let tapped = tappedAt else { return }
+        // A tap from long ago (the view went away and came back) is not replayed.
+        if Date().timeIntervalSince(tapped) > 30 { locateMessage = nil; locating = false; return }
         while !Task.isCancelled {
             let now = Date()
             let l = location.lastLocation
-            let ui = IosLocateKt.locateUi(hasFix: l != nil, fixTimeMs: ms(l?.timestamp ?? now), accuracyM: Float(l?.horizontalAccuracy ?? -1),
+            // Core Location reports when something changes: a still phone may be quiet for a while, so a fix up to 30 s old counts as just now.
+            let fixTime = (l.map { now.timeIntervalSince($0.timestamp) <= 30 } ?? false) ? now : (l?.timestamp ?? now)
+            let ui = IosLocateKt.locateUi(hasFix: l != nil, fixTimeMs: ms(fixTime), accuracyM: Float(l?.horizontalAccuracy ?? -1),
                                           nowMs: ms(now), tappedAtMs: ms(tapped), flown: locateFlown)
             if ui.fly { following = true; locateFlown = true }
             locateMessage = ui.message
             locating = ui.busy
             if ui.notFound {
                 try? await Task.sleep(nanoseconds: 6_000_000_000)
-                locateMessage = nil; locating = false
+                if !Task.isCancelled { locateMessage = nil; locating = false }
                 return
             }
             if ui.message == nil && !ui.busy { return }
