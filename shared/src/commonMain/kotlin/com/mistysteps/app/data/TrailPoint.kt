@@ -7,7 +7,7 @@ object FogConstants {
     /** The radius every spot had before it became a setting; spots stored without a radius get this. */
     const val CLEAR_RADIUS_M = 50.0
 
-    /** The biggest clearing there can be: the start of a walk at the biggest setting. */
+    /** The biggest radius any stored spot can have: old walk starts were stored at 100 m (twice the old fixed 50 m). Keep it, the fog painter uses it to look far enough for spots. */
     const val START_CLEAR_RADIUS_M = 100.0
 }
 

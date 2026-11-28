@@ -1,7 +1,7 @@
 # Misty Steps
 
 An Android app that covers the whole OpenStreetMap world in drifting fog. The only way to clear it
-is to go outside: wherever you walk, cycle or roll with recording on, the fog lifts in a 50 m circle
+is to go outside: wherever you walk, cycle or roll with recording on, the fog lifts in a circle of up to 25 m (you choose 5 to 25 m in You > Settings)
 around you. A pixel-art animal in hiking boots walks along. No ads, no accounts, no tracking: your
 trails stay on your phone.
 
@@ -47,7 +47,7 @@ Requires JDK 17 and the Android SDK (compileSdk 36).
   gaps up to 300 m are filled every 20 m so the trail has no holes. Bigger jumps (lost signal, a train)
   are not filled.
 - **Fog:** drawn at half resolution into an offscreen bitmap: an even white layer plus two tiling noise
-  layers that drift slowly. Each stored spot cuts out a soft 50 m circle. The cut-out mask is only rebuilt
+  layers that drift slowly. Each stored spot cuts out a soft circle (5 to 25 m, your setting; spots from before the setting are 50 m). The cut-out mask is only rebuilt
   when the view or the trail changes. When zoomed out, spots never shrink below a visible speck, so you
   can still find your trails on the world map.
 - **Stats:** cleared area is counted on ~10 x 10 m cells. City and country borders come from an index

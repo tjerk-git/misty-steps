@@ -14,7 +14,7 @@ Branch `clear-radius-typography` (commit e69e8a5), not merged to main yet.
 - **Changed: type.** All text follows one golden-ratio scale (9.9, 16, 25.9, 41.9) and nothing is in all caps. Card titles and section headers are body size, semibold. Fine print (hints, small labels) is smaller than before.
 - **Changed: locate button shows what it is doing (Android).** A spinner on the button and a short message while it finds you ("Looking for you in the mist...", "Getting a better fix (about 40 m)", or "Can't find you yet" after 20 s). It no longer flies to an old position (for example Groningen after a trip to Leeuwarden); it flies once a fresh fix arrives. Also: if Location was off when the app opened, tapping locate registers GPS again. iPhone: not yet.
 - **Internal:** recorder places spots at most one radius apart, so a small radius leaves no gaps. `FogSettings` and `MistyType` in `shared`.
-- **Not yet tried on a real phone:** the slider, the ring and the type (Pixel test planned 2026-11-29). iPhone: needs a TestFlight build.
+- **Tried on the Pixel (Dev app, 2026-11-28):** the slider card (5 m small, 25 m fills the width) and the locate feedback. Not yet: the ring and the type on the S21, and the iPhone (shared Kotlin compiles for the simulator; needs an Xcode build and a TestFlight build).
 
 ## 1.8.0 (versionCode 14), 2026-11-26
 

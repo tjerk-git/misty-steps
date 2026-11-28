@@ -56,13 +56,13 @@ fun ClearRadiusCard(radiusM: Double, onRadiusChange: (Double) -> Unit) {
             Text(stringResource(Res.string.radius_title), fontSize = MistyType.body, fontWeight = FontWeight.SemiBold, color = Ink)
             Spacer(Modifier.height(8.dp))
             Text(stringResource(Res.string.radius_body), color = Ink, fontSize = MistyType.body, lineHeight = MistyType.bodyLine)
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(0.dp))
             Canvas(Modifier.fillMaxWidth().aspectRatio(1f)) {
                 val centre = Offset(size.width / 2, size.height / 2)
                 drawCircle(ClearingGreen, radius = size.width / 2 * share, center = centre)
                 drawCircle(Ink, radius = size.width * 0.015f, center = centre)
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(0.dp))
             Text(
                 stringResource(Res.string.radius_value, radius.toInt()),
                 modifier = Modifier.fillMaxWidth(),
@@ -71,7 +71,7 @@ fun ClearRadiusCard(radiusM: Double, onRadiusChange: (Double) -> Unit) {
                 fontWeight = FontWeight.SemiBold,
                 color = Ink,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
             val colors = SliderDefaults.colors(thumbColor = Ink, activeTrackColor = Ink)
             Slider(
                 value = radius.toFloat(),

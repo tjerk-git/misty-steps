@@ -2,7 +2,7 @@ The whole world starts out covered in drifting mist. The only way to clear it is
 
 <b>What it does</b>
 <ul>
-<li><b>Clear the fog:</b> press "Start wandering" and every place you pass clears in a 50 m circle, even with the screen off and the phone in your pocket.</li>
+<li><b>Clear the fog:</b> press "Start wandering" and every place you pass clears in a circle of up to 25 m (you choose how big in You > Settings), even with the screen off and the phone in your pocket.</li>
 <li><b>Your trail:</b> each walk leaves a dotted line behind your character.</li>
 <li><b>A little companion:</b> pick a pixel-art cat, dog, sea otter, capybara, cow or horse. They all wear hiking boots.</li>
 <li><b>Your neighbourhood:</b> see how much of your neighbourhood, city, country and the world you've uncovered, and which streets you haven't walked yet.</li>
