@@ -86,4 +86,88 @@ class LocateRulesTest {
     fun doesNotFlyToAStaleFix() {
         assertFalse(LocateRules.shouldFly(fix(now - 60_000), now, tappedAt = now - 1_000, flown = false))
     }
+
+    // --- network approximation: shown first, GPS takes over ---
+
+    private fun approx(age: Long = 1_000, accuracy: Float? = 116.3f) = fix(now - age, accuracy)
+    private val tappedNow = now - 1_000
+
+    @Test
+    fun freshApproxWithoutGpsIsApproximate() {
+        assertEquals(LocateStatus.Approximate(116), LocateRules.status(null, now, tappedNow, approx()))
+    }
+
+    @Test
+    fun approxWithNullAccuracyIsApproximateNull() {
+        assertEquals(LocateStatus.Approximate(null), LocateRules.status(null, now, tappedNow, approx(accuracy = null)))
+    }
+
+    @Test
+    fun staleApproxIsStillLooking() {
+        assertEquals(LocateStatus.Looking, LocateRules.status(null, now, tappedNow, approx(age = 60_000)))
+    }
+
+    @Test
+    fun freshGpsBeatsApprox() {
+        assertEquals(LocateStatus.Idle, LocateRules.status(fix(now - 1_000, accuracy = 12f), now, tappedNow, approx()))
+    }
+
+    @Test
+    fun approxAfterTimeoutEndsQuietly() {
+        assertEquals(LocateStatus.Idle, LocateRules.status(null, now, now - LocateRules.TIMEOUT_MS, approx()))
+    }
+
+    @Test
+    fun noApproxAfterTimeoutIsNotFound() {
+        assertEquals(LocateStatus.NotFound, LocateRules.status(null, now, now - LocateRules.TIMEOUT_MS, null))
+    }
+
+    @Test
+    fun shouldFlyApproxWhenOnlyApproxIsFresh() {
+        assertTrue(LocateRules.shouldFlyApprox(null, approx(), now, tappedNow, flown = false))
+    }
+
+    @Test
+    fun shouldNotFlyApproxWhenGpsIsFresh() {
+        assertFalse(LocateRules.shouldFlyApprox(fix(now - 1_000), approx(), now, tappedNow, flown = false))
+    }
+
+    @Test
+    fun shouldNotFlyApproxTwice() {
+        assertFalse(LocateRules.shouldFlyApprox(null, approx(), now, tappedNow, flown = true))
+    }
+
+    @Test
+    fun shouldNotFlyApproxAfterTimeout() {
+        assertFalse(LocateRules.shouldFlyApprox(null, approx(), now, now - LocateRules.TIMEOUT_MS, flown = false))
+    }
+
+    @Test
+    fun shouldNotFlyApproxToAStaleApprox() {
+        assertFalse(LocateRules.shouldFlyApprox(null, approx(age = 60_000), now, tappedNow, flown = false))
+    }
+
+    @Test
+    fun pickTargetPrefersFreshGps() {
+        val gps = fix(now - 1_000, accuracy = 8f)
+        assertEquals(gps, LocateRules.pickTarget(gps, approx(), now))
+    }
+
+    @Test
+    fun pickTargetUsesFreshApproxWhenGpsIsStale() {
+        val a = approx()
+        assertEquals(a, LocateRules.pickTarget(fix(now - 60_000), a, now))
+        assertEquals(a, LocateRules.pickTarget(null, a, now))
+    }
+
+    @Test
+    fun pickTargetFallsBackToStaleGps() {
+        val old = fix(now - 60_000)
+        assertEquals(old, LocateRules.pickTarget(old, approx(age = 60_000), now))
+    }
+
+    @Test
+    fun pickTargetNullWhenNothing() {
+        assertEquals(null, LocateRules.pickTarget(null, null, now))
+    }
 }
