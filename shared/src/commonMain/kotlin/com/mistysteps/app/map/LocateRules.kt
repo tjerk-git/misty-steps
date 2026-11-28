@@ -45,6 +45,13 @@ object LocateRules {
         else -> gps
     }
 
+    /** Where you are right now, or null: a GPS fix inside the grace, else a fresh network fix. Never the old last-known place. */
+    fun usablePosition(gps: Fix?, approx: Fix?, now: Long): Fix? = when {
+        gps != null && now - gps.time <= GPS_GRACE_MS -> gps
+        readyToFly(approx, now) -> approx
+        else -> null
+    }
+
     /** The state of a locate tap made at [tappedAt] (null: no tap waiting); [approx] is the network fix, if any. */
     fun status(fix: Fix?, now: Long, tappedAt: Long?, approx: Fix? = null): LocateStatus {
         if (tappedAt == null) return LocateStatus.Idle

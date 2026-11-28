@@ -48,6 +48,9 @@ object FogStore {
         private set
     private var sessionDistance = 0.0
     private var sessionPoints = 0
+
+    /** True once the walk being recorded has stored its first spot (the opening clearing then gives way to the real spots). */
+    val sessionHasSpots: Boolean get() = sessionPoints > 0
     private var lastFixTime = 0L
 
     private val recorder = WalkRecorder()

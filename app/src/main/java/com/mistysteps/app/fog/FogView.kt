@@ -54,6 +54,12 @@ class FogView(context: Context, private val projection: MapProjection) : View(co
 
     fun moved() = invalidate()
 
+    /** Shows or hides the opening clearing. */
+    fun setPreview(spot: PreviewSpot?) {
+        painter.preview = spot
+        invalidate()
+    }
+
     /** Keeps the mist drifting; call when the map is visible. */
     fun startDrifting() {
         painter.startDrifting(this)

@@ -60,4 +60,19 @@ class OpeningClearingTest {
             t += 50
         }
     }
+
+    @Test
+    fun radiusIsAtLeastTheMinimumSoItIsSeen() {
+        assertEquals(40f, OpeningClearing.radiusPx(realPx = 12f, minPx = 40f))
+    }
+
+    @Test
+    fun aBiggerRealRadiusIsKept() {
+        assertEquals(90f, OpeningClearing.radiusPx(realPx = 90f, minPx = 40f))
+    }
+
+    @Test
+    fun minimumIsAFewFingerWidthsOfLantern() {
+        assertTrue(OpeningClearing.MIN_RADIUS_DP in 30f..60f)
+    }
 }

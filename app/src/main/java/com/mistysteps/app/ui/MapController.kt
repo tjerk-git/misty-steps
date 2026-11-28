@@ -5,7 +5,10 @@ import android.location.Location
 import android.widget.FrameLayout
 import com.mistysteps.app.data.FogStore
 import com.mistysteps.app.debug.BatteryLog
+import com.mistysteps.app.data.FogSettings
 import com.mistysteps.app.fog.FogView
+import com.mistysteps.app.fog.OpeningClearing
+import com.mistysteps.app.fog.PreviewSpot
 import com.mistysteps.app.map.LatLon
 import com.mistysteps.app.map.LocateRules
 import com.mistysteps.app.eraser.EraserController
@@ -24,6 +27,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -74,6 +79,34 @@ class MapController(context: Context) {
     /** Where the pointer to your character sits on the screen edge, or null while it is hidden (you are in view, following, or have no fix). */
     val pointer: StateFlow<PointerPlacement?> = _pointer
 
+    private var previewVisible = false
+    private var previewShownAt = 0L
+
+    /**
+     * The opening clearing: a soft hole in the mist around you as soon as the app has a position, so nothing feels dead
+     * before you start wandering. Only drawn, never stored. Hidden on cleared ground and once the walk has its first spot.
+     */
+    private fun updatePreview() {
+        val now = System.currentTimeMillis()
+        val here = LocateRules.usablePosition(currentFix(now), if (allowApprox) approxFix(now) else null, now)
+        val show = here != null && OpeningClearing.visible(
+            hasPosition = true,
+            recording = FogStore.session != null,
+            sessionHasSpots = FogStore.sessionHasSpots,
+            clearedHere = PinRules.isCleared(FogStore.index, here.lat, here.lon),
+        )
+        if (!show || here == null) {
+            previewVisible = false
+            fog.setPreview(null)
+            return
+        }
+        if (!previewVisible) {
+            previewVisible = true
+            previewShownAt = android.os.SystemClock.uptimeMillis()
+        }
+        fog.setPreview(PreviewSpot(here.lat, here.lon, FogSettings.startRadiusM, previewShownAt))
+    }
+
     private fun updatePointer() {
         val projection = map.projection
         val at = feed.fix.value?.let { projection.toScreen(it.lat, it.lon) }
@@ -92,7 +125,10 @@ class MapController(context: Context) {
 
     init {
         map.onCameraMove = { fog.moved(); markers.moved(); updatePointer() }
-        scope.launch { feed.fix.collect { updatePointer() } }
+        scope.launch { feed.fix.collect { updatePointer(); updatePreview() } }
+        scope.launch { FogStore.version.collect { updatePreview() } }
+        // The network fix has no flow, and the freshness of a fix runs out by itself: look again every second.
+        scope.launch { while (isActive) { delay(1_000); if (resumed && !covered) updatePreview() } }
         mapView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updatePointer() }
         map.addStyleListener { trail.install(it) }
         trail.watch(scope)

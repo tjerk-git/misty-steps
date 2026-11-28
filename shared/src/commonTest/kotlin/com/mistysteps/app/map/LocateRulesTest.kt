@@ -193,4 +193,22 @@ class LocateRulesTest {
         val gps = fix(now - LocateRules.GPS_GRACE_MS)
         assertEquals(gps, LocateRules.pickTarget(gps, approx(), now))
     }
+
+    @Test
+    fun usablePositionIsAGpsFixInsideTheGrace() {
+        val gps = fix(now - 20_000)
+        assertEquals(gps, LocateRules.usablePosition(gps, approx(), now))
+    }
+
+    @Test
+    fun usablePositionFallsBackToAFreshApprox() {
+        val a = approx()
+        assertEquals(a, LocateRules.usablePosition(fix(now - 60_000), a, now))
+    }
+
+    @Test
+    fun usablePositionIsNullWhenEverythingIsOld() {
+        assertEquals(null, LocateRules.usablePosition(fix(now - 60_000), approx(age = 60_000), now))
+        assertEquals(null, LocateRules.usablePosition(null, null, now))
+    }
 }

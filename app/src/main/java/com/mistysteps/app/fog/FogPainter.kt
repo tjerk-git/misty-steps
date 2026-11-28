@@ -23,6 +23,7 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import com.mistysteps.app.data.FogStore
 import com.mistysteps.app.data.Mercator
+import com.mistysteps.app.fog.OpeningClearing
 import android.view.View
 import com.mistysteps.app.map.MapProjection
 import kotlin.math.ceil
@@ -41,7 +42,13 @@ import kotlin.math.max
  * The mist drifts at [FRAME_MS] and stands still while battery saver is on; on a phone that can't keep up it gets
  * cheaper in steps (see [FogLevel], [FogGovernor]).
  */
+/** The opening clearing to draw (see [com.mistysteps.app.fog.OpeningClearing]); [shownAt] is `SystemClock.uptimeMillis()` when it appeared. */
+class PreviewSpot(val lat: Double, val lon: Double, val radiusM: Double, val shownAt: Long)
+
 class FogPainter {
+
+    /** Set from the main thread by [FogView]; null when there is nothing to show. Drawn like a spot, but never stored. */
+    var preview: PreviewSpot? = null
 
     private val resolution = 0.5f
 
@@ -161,6 +168,18 @@ class FogPainter {
                 clip.top + ((p.ty + spec.h * p.scale) / resolution).toFloat(),
             )
             canvas.drawBitmap(mask, null, rect, cutPaint)
+        }
+        // The opening clearing: the same soft brush as a real spot, growing open; nothing of it is stored.
+        preview?.let { spot ->
+            val progress = OpeningClearing.progress(SystemClock.uptimeMillis() - spot.shownAt)
+            val centre = proj.toScreen(spot.lat, spot.lon)
+            val minPx = OpeningClearing.MIN_RADIUS_DP * host.resources.displayMetrics.density
+            val r = OpeningClearing.radiusPx(proj.metersToPixels(spot.radiusM, spot.lat), minPx) * progress
+            if (r > 0.5f) {
+                rect.set(centre.x - r, centre.y - r, centre.x + r, centre.y + r)
+                canvas.drawBitmap(brush, null, rect, cutPaint)
+            }
+            if (progress < 1f) host.postInvalidateOnAnimation()
         }
         canvas.restoreToCount(save)
     }
