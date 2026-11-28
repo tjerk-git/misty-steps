@@ -82,7 +82,10 @@ fun ClearRadiusCard(radiusM: Double, onRadiusChange: (Double) -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 // A round knob on a track with no gap around it.
                 thumb = { SliderDefaults.Thumb(remember { MutableInteractionSource() }, colors = colors, thumbSize = DpSize(28.dp, 28.dp)) },
-                track = { state -> SliderDefaults.Track(state, colors = colors, thumbTrackGapSize = 0.dp, drawStopIndicator = null) },
+                // No tick marks for the 19 steps: the circle and the label already say where you are.
+                track = { state ->
+                    SliderDefaults.Track(state, colors = colors, thumbTrackGapSize = 0.dp, drawStopIndicator = null, drawTick = { _, _ -> })
+                },
             )
         }
     }
