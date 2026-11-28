@@ -25,6 +25,25 @@ class LocationFeed(context: Context) : LocationSource {
     @Volatile var lastLocation: Location? = null
         private set
 
+    /**
+     * The newest network (Wi-Fi and cell) position: rough, but there in seconds when GPS has nothing yet. Kept apart from
+     * [fix] and [lastLocation] on purpose: recording, the fog, pins and the character marker only ever use GPS.
+     */
+    @Volatile var lastApprox: Location? = null
+        private set
+
+    private val networkListener = object : LocationListener {
+        override fun onLocationChanged(location: Location) = offerApprox(location)
+        override fun onProviderEnabled(provider: String) = Unit
+        override fun onProviderDisabled(provider: String) = Unit
+        @Deprecated("Required on API < 29") override fun onStatusChanged(p: String?, s: Int, e: Bundle?) = Unit
+    }
+
+    private fun offerApprox(location: Location) {
+        val current = lastApprox
+        if (current == null || location.elapsedRealtimeNanos >= current.elapsedRealtimeNanos) lastApprox = location
+    }
+
     private val listener = object : LocationListener {
         override fun onLocationChanged(location: Location) = offer(location)
         override fun onProviderEnabled(provider: String) {
@@ -55,11 +74,18 @@ class LocationFeed(context: Context) : LocationSource {
         manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 2_000L, 0f, listener)
         listening = true
         manager.getLastKnownLocation(LocationManager.GPS_PROVIDER)?.let(::offer)
+        // The platform's own network provider, when the phone has one; without it everything works as before.
+        val network = LocationManager.NETWORK_PROVIDER
+        if (network in manager.allProviders && manager.isProviderEnabled(network)) {
+            manager.requestLocationUpdates(network, 5_000L, 0f, networkListener)
+            manager.getLastKnownLocation(network)?.let(::offerApprox)
+        }
     }
 
     override fun stop() {
         if (!listening) return
         listening = false
         manager.removeUpdates(listener)
+        manager.removeUpdates(networkListener)
     }
 }

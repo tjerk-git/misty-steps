@@ -167,12 +167,14 @@ fun MistyScreen() {
     // and what to tell the user while a fresh fix is fetched.
     var tappedAt by remember { mutableStateOf<Long?>(null) }
     var flown by remember { mutableStateOf(false) }
+    var flownApprox by remember { mutableStateOf(false) }
     var locateStatus by remember { mutableStateOf<LocateStatus>(LocateStatus.Idle) }
     fun startLocate() {
         map.enableLocation()
         val now = System.currentTimeMillis()
         flown = false
-        locateStatus = LocateRules.status(map.currentFix(now), now, now)
+        flownApprox = false
+        locateStatus = LocateRules.status(map.currentFix(now), now, now, map.approxFix(now))
         tappedAt = now
     }
 
@@ -397,12 +399,18 @@ fun MistyScreen() {
         while (true) {
             val now = System.currentTimeMillis()
             val fix = map.currentFix(now)
+            val approx = map.approxFix(now)
+            // No fresh GPS: go to the rough network position at once; GPS takes over below when it arrives.
+            if (LocateRules.shouldFlyApprox(fix, approx, now, tapped, flownApprox || flown)) {
+                map.flyToMe()
+                flownApprox = true
+            }
             // Only while the tap is still waiting: a fix that turns up minutes later must not drag the camera away.
             if (LocateRules.shouldFly(fix, now, tapped, flown)) {
                 map.flyToMe()
                 flown = true
             }
-            val status = LocateRules.status(fix, now, tapped)
+            val status = LocateRules.status(fix, now, tapped, approx)
             locateStatus = status
             if (status == LocateStatus.Idle) break
             if (status == LocateStatus.NotFound) {
@@ -495,7 +503,7 @@ fun MistyScreen() {
                 contentColor = Ink,
                 shape = CircleShape,
             ) {
-                if (locateStatus is LocateStatus.Looking || locateStatus is LocateStatus.Improving) {
+                if (locateStatus is LocateStatus.Looking || locateStatus is LocateStatus.Improving || locateStatus is LocateStatus.Approximate) {
                     CircularProgressIndicator(Modifier.size(24.dp), color = Ink, strokeWidth = 2.dp)
                 } else {
                     Icon(painterResource(R.drawable.ic_my_location), contentDescription = stringResource(R.string.show_my_location))
@@ -510,6 +518,11 @@ fun MistyScreen() {
                     val meters = s.accuracyM
                     if (meters != null) stringResource(R.string.locate_improving, meters)
                     else stringResource(R.string.locate_improving_unknown)
+                }
+                is LocateStatus.Approximate -> {
+                    val meters = s.accuracyM
+                    if (meters != null) stringResource(R.string.locate_approximate, meters)
+                    else stringResource(R.string.locate_approximate_unknown)
                 }
                 LocateStatus.NotFound -> stringResource(R.string.locate_not_found)
             }

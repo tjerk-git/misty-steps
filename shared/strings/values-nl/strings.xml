@@ -41,6 +41,8 @@
     <string name="locate_looking">Op zoek naar jou in de mist…</string>
     <string name="locate_improving">Een scherpere plek zoeken (ongeveer %1$d m)</string>
     <string name="locate_improving_unknown">Een scherpere plek zoeken…</string>
+    <string name="locate_approximate">Ongeveer hier (zo\'n %1$d m). Op zoek naar GPS…</string>
+    <string name="locate_approximate_unknown">Ongeveer hier. Op zoek naar GPS…</string>
     <string name="locate_not_found">Ik kan je nog niet vinden. Ga naar buiten of controleer of Locatie aan staat.</string>
     <string name="toast_precise">Nauwkeurige locatie is nodig om de mist weg te halen</string>
     <string name="toast_location_off">Zet locatie aan om de mist weg te halen</string>

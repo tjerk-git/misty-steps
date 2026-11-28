@@ -7,6 +7,7 @@ import com.mistysteps.app.data.FogStore
 import com.mistysteps.app.debug.BatteryLog
 import com.mistysteps.app.fog.FogView
 import com.mistysteps.app.map.LatLon
+import com.mistysteps.app.map.LocateRules
 import com.mistysteps.app.eraser.EraserController
 import com.mistysteps.app.eraser.FogErasedStore
 import com.mistysteps.app.eraser.onTouch
@@ -38,7 +39,11 @@ class MapController(context: Context) {
     private val feed = LocationFeed(context)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
-    private val map = MistyMap(context, MapsGraph.packs) { feed.fix.value?.let { LatLon(it.lat, it.lon) } }
+    // The camera looks at a fresh GPS fix, else at a fresh network position (rough, but there at once), else the old fix.
+    private val map = MistyMap(context, MapsGraph.packs) {
+        val now = System.currentTimeMillis()
+        LocateRules.pickTarget(currentFix(now), approxFix(now), now)?.let { LatLon(it.lat, it.lon) }
+    }
     private val fog = FogView(context, map.projection)
     private val markers = MarkersView(context, map.projection) { feed.fix.value }
     private val trail = TrailLayer()
@@ -149,6 +154,17 @@ class MapController(context: Context) {
         val platform = feed.lastLocation ?: return fix
         val ageMs = (android.os.SystemClock.elapsedRealtimeNanos() - platform.elapsedRealtimeNanos) / 1_000_000
         return fix.copy(time = now - ageMs)
+    }
+
+    /** The newest network fix, aged the same way as [currentFix]; null when the phone gave none. */
+    fun approxFix(now: Long): com.mistysteps.app.map.Fix? {
+        val loc = feed.lastApprox ?: return null
+        val ageMs = (android.os.SystemClock.elapsedRealtimeNanos() - loc.elapsedRealtimeNanos) / 1_000_000
+        return com.mistysteps.app.map.Fix(
+            loc.latitude, loc.longitude, null, null,
+            if (loc.hasAccuracy()) loc.accuracy else null,
+            now - ageMs,
+        )
     }
 
     /** The newest platform fix, with its timestamps. */
