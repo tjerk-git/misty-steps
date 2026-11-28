@@ -65,4 +65,25 @@ class LocateRulesTest {
     fun nullFixIsNotReadyToFly() {
         assertFalse(LocateRules.readyToFly(null, now))
     }
+
+    @Test
+    fun nanAccuracyIsImprovingNull() {
+        assertEquals(LocateStatus.Improving(null), LocateRules.status(fix(now - 1_000, accuracy = Float.NaN), now, tappedAt = now - 1_000))
+    }
+
+    @Test
+    fun flyesOnceWhenAFreshFixArrivesInTime() {
+        assertTrue(LocateRules.shouldFly(fix(now - 1_000), now, tappedAt = now - 5_000, flown = false))
+        assertFalse(LocateRules.shouldFly(fix(now - 1_000), now, tappedAt = now - 5_000, flown = true))
+    }
+
+    @Test
+    fun neverFliesAfterTheTimeout() {
+        assertFalse(LocateRules.shouldFly(fix(now - 1_000), now, tappedAt = now - LocateRules.TIMEOUT_MS, flown = false))
+    }
+
+    @Test
+    fun doesNotFlyToAStaleFix() {
+        assertFalse(LocateRules.shouldFly(fix(now - 60_000), now, tappedAt = now - 1_000, flown = false))
+    }
 }

@@ -172,7 +172,7 @@ fun MistyScreen() {
         map.enableLocation()
         val now = System.currentTimeMillis()
         flown = false
-        locateStatus = LocateRules.status(map.currentFix(), now, now)
+        locateStatus = LocateRules.status(map.currentFix(now), now, now)
         tappedAt = now
     }
 
@@ -396,15 +396,22 @@ fun MistyScreen() {
         val tapped = tappedAt ?: return@LaunchedEffect
         while (true) {
             val now = System.currentTimeMillis()
-            val fix = map.currentFix()
-            if (!flown && LocateRules.readyToFly(fix, now)) {
+            val fix = map.currentFix(now)
+            // Only while the tap is still waiting: a fix that turns up minutes later must not drag the camera away.
+            if (LocateRules.shouldFly(fix, now, tapped, flown)) {
                 map.flyToMe()
                 flown = true
             }
             val status = LocateRules.status(fix, now, tapped)
             locateStatus = status
             if (status == LocateStatus.Idle) break
-            delay(if (status == LocateStatus.NotFound) 2_000L else 500L)
+            if (status == LocateStatus.NotFound) {
+                // Say it for a few seconds, then let go: no polling forever, the next tap tries again.
+                delay(6_000L)
+                locateStatus = LocateStatus.Idle
+                break
+            }
+            delay(500L)
         }
     }
 
@@ -495,7 +502,7 @@ fun MistyScreen() {
                 }
             }
 
-            // What the locate button is doing, under the banner slot.
+            // What the locate button is doing, in the banner slot (the banner steps aside while this shows).
             val locateText = when (val s = locateStatus) {
                 LocateStatus.Idle -> null
                 LocateStatus.Looking -> stringResource(R.string.locate_looking)
@@ -508,7 +515,7 @@ fun MistyScreen() {
             }
             AnimatedVisibility(
                 visible = locateText != null,
-                modifier = Modifier.align(Alignment.TopCenter).padding(top = bannerTop + 56.dp, start = 32.dp, end = 32.dp),
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = bannerTop, start = 32.dp, end = 32.dp),
                 enter = fadeIn(),
                 exit = fadeOut(),
             ) {
@@ -555,6 +562,8 @@ fun MistyScreen() {
             // One message at a time under the title: in a vehicle, the pin tip, or a welcome for a new map.
             val banner: Pair<String, (() -> Unit)?>? = when {
                 eraserActive || placing -> null
+                // The locate message takes this slot while it shows.
+                locateStatus != LocateStatus.Idle -> null
                 // In a car, train or bus: clearing is paused until you're moving under your own power again.
                 recording && inVehicle -> stringResource(R.string.notif_text_vehicle) to null
                 showPinTip && !recording -> stringResource(R.string.banner_pin_tip) to ::dismissPinTip

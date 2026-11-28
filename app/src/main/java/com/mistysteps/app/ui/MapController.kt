@@ -139,8 +139,17 @@ class MapController(context: Context) {
     /** Where you are, or null before the first fix. */
     fun myLocation(): LatLon? = feed.fix.value?.let { LatLon(it.lat, it.lon) }
 
-    /** The newest fix, whatever its age: [com.mistysteps.app.map.LocateRules] decides whether it is fresh. */
-    fun currentFix(): com.mistysteps.app.map.Fix? = feed.fix.value
+    /**
+     * The newest fix, whatever its age: [com.mistysteps.app.map.LocateRules] decides whether it is fresh. Its age comes
+     * from the monotonic clock (`elapsedRealtimeNanos`), so a phone clock that is off cannot make an old fix look fresh
+     * or a fresh one look old; `time` is rebased onto [now], the phone clock the rules compare against.
+     */
+    fun currentFix(now: Long): com.mistysteps.app.map.Fix? {
+        val fix = feed.fix.value ?: return null
+        val platform = feed.lastLocation ?: return fix
+        val ageMs = (android.os.SystemClock.elapsedRealtimeNanos() - platform.elapsedRealtimeNanos) / 1_000_000
+        return fix.copy(time = now - ageMs)
+    }
 
     /** The newest platform fix, with its timestamps. */
     fun lastFix(): Location? = feed.lastLocation
