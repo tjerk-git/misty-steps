@@ -84,6 +84,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.material3.CircularProgressIndicator
+import com.mistysteps.app.map.LocateRules
+import com.mistysteps.app.map.LocateStatus
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.layout.onSizeChanged
@@ -156,6 +162,19 @@ fun MistyScreen() {
     var choosingPin by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<Pair<String, String?>?>(null) }
     val placing = pending != null
+
+    // Locate: when the button was tapped (null: nothing waiting), whether the camera already flew for that tap,
+    // and what to tell the user while a fresh fix is fetched.
+    var tappedAt by remember { mutableStateOf<Long?>(null) }
+    var flown by remember { mutableStateOf(false) }
+    var locateStatus by remember { mutableStateOf<LocateStatus>(LocateStatus.Idle) }
+    fun startLocate() {
+        map.enableLocation()
+        val now = System.currentTimeMillis()
+        flown = false
+        locateStatus = LocateRules.status(map.currentFix(), now, now)
+        tappedAt = now
+    }
 
     // The magic eraser: what you may do with it, whether it is in hand, and the purchase sheet.
     val eraserScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -273,9 +292,7 @@ fun MistyScreen() {
                 map.enableLocation()
                 when (afterGrant) {
                     AfterGrant.WANDER -> startWandering(context)
-                    AfterGrant.LOCATE -> if (!map.flyToMe()) {
-                        Toast.makeText(context, context.getString(R.string.toast_looking), Toast.LENGTH_SHORT).show()
-                    }
+                    AfterGrant.LOCATE -> startLocate()
                 }
             }
             // Denied for good (or only approximate allowed with "don't ask again"):
@@ -371,10 +388,23 @@ fun MistyScreen() {
 
     // The location button and the pointer to your character (shown when it is off-screen) do the same thing.
     val locate: () -> Unit = {
-        if (!RecordingService.hasLocationPermission(context)) {
-            askForLocation(AfterGrant.LOCATE)
-        } else if (!map.flyToMe()) {
-            Toast.makeText(context, context.getString(R.string.toast_looking), Toast.LENGTH_SHORT).show()
+        if (!RecordingService.hasLocationPermission(context)) askForLocation(AfterGrant.LOCATE) else startLocate()
+    }
+
+    // After a tap: fly as soon as a fresh fix exists (never to an old one), and keep the status current.
+    LaunchedEffect(tappedAt) {
+        val tapped = tappedAt ?: return@LaunchedEffect
+        while (true) {
+            val now = System.currentTimeMillis()
+            val fix = map.currentFix()
+            if (!flown && LocateRules.readyToFly(fix, now)) {
+                map.flyToMe()
+                flown = true
+            }
+            val status = LocateRules.status(fix, now, tapped)
+            locateStatus = status
+            if (status == LocateStatus.Idle) break
+            delay(if (status == LocateStatus.NotFound) 2_000L else 500L)
         }
     }
 
@@ -458,7 +488,40 @@ fun MistyScreen() {
                 contentColor = Ink,
                 shape = CircleShape,
             ) {
-                Icon(painterResource(R.drawable.ic_my_location), contentDescription = stringResource(R.string.show_my_location))
+                if (locateStatus is LocateStatus.Looking || locateStatus is LocateStatus.Improving) {
+                    CircularProgressIndicator(Modifier.size(24.dp), color = Ink, strokeWidth = 2.dp)
+                } else {
+                    Icon(painterResource(R.drawable.ic_my_location), contentDescription = stringResource(R.string.show_my_location))
+                }
+            }
+
+            // What the locate button is doing, under the banner slot.
+            val locateText = when (val s = locateStatus) {
+                LocateStatus.Idle -> null
+                LocateStatus.Looking -> stringResource(R.string.locate_looking)
+                is LocateStatus.Improving -> {
+                    val meters = s.accuracyM
+                    if (meters != null) stringResource(R.string.locate_improving, meters)
+                    else stringResource(R.string.locate_improving_unknown)
+                }
+                LocateStatus.NotFound -> stringResource(R.string.locate_not_found)
+            }
+            AnimatedVisibility(
+                visible = locateText != null,
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = bannerTop + 56.dp, start = 32.dp, end = 32.dp),
+                enter = fadeIn(),
+                exit = fadeOut(),
+            ) {
+                Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surface, shadowElevation = 6.dp) {
+                    Text(
+                        locateText ?: "",
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
+                        fontSize = MistyType.body,
+                        lineHeight = MistyType.bodyLine,
+                        color = Ink,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
 
             // Place a pin anywhere on cleared ground: pan the map under the marker, then confirm.

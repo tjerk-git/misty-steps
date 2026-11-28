@@ -38,6 +38,10 @@
     <string name="banner_start">Tik op Start wandeling en ga naar buiten!</string>
     <string name="toast_pin_fog">Pins kun je alleen op opgeklaarde grond zetten. Loop hier eerst heen.</string>
     <string name="toast_looking">Op zoek naar jou in de mist…</string>
+    <string name="locate_looking">Op zoek naar jou in de mist…</string>
+    <string name="locate_improving">Een scherpere plek zoeken (ongeveer %1$d m)</string>
+    <string name="locate_improving_unknown">Een scherpere plek zoeken…</string>
+    <string name="locate_not_found">Ik kan je nog niet vinden. Ga naar buiten of controleer of Locatie aan staat.</string>
     <string name="toast_precise">Nauwkeurige locatie is nodig om de mist weg te halen</string>
     <string name="toast_location_off">Zet locatie aan om de mist weg te halen</string>
     <string name="dialog_rationale_title">Je stappen laten de mist optrekken</string>

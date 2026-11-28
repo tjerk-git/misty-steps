@@ -39,6 +39,10 @@
     <string name="banner_start">Tap Start wandering and go outside!</string>
     <string name="toast_pin_fog">Pins go on cleared ground. Walk here first.</string>
     <string name="toast_looking">Looking for you in the mist…</string>
+    <string name="locate_looking">Looking for you in the mist…</string>
+    <string name="locate_improving">Getting a better fix (about %1$d m)</string>
+    <string name="locate_improving_unknown">Getting a better fix…</string>
+    <string name="locate_not_found">Can\'t find you yet. Try going outside, or check that Location is on.</string>
     <string name="toast_precise">Precise location is needed to clear the mist</string>
     <string name="toast_location_off">Turn on location to clear the mist</string>
     <string name="dialog_rationale_title">Your steps clear the mist</string>

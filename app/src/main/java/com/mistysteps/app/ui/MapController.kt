@@ -139,6 +139,9 @@ class MapController(context: Context) {
     /** Where you are, or null before the first fix. */
     fun myLocation(): LatLon? = feed.fix.value?.let { LatLon(it.lat, it.lon) }
 
+    /** The newest fix, whatever its age: [com.mistysteps.app.map.LocateRules] decides whether it is fresh. */
+    fun currentFix(): com.mistysteps.app.map.Fix? = feed.fix.value
+
     /** The newest platform fix, with its timestamps. */
     fun lastFix(): Location? = feed.lastLocation
 
