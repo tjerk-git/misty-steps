@@ -7,7 +7,7 @@ the section down under its version and date. Older releases: see "Releases" in `
 
 ## Next release (planned 2026-12-10, probably 1.9.0)
 
-Branch `clear-radius-typography` (commit e69e8a5), not merged to main yet.
+Merged into main on 2026-11-28 (branch `clear-radius-typography`, now deleted). Not pushed to GitHub yet.
 
 - **New: Mist cleared setting.** You > Settings has a slider from 5 to 25 m under one big circle that grows and shrinks as you drag, with the distance under the circle. New steps only; old spots keep their size. Android and iPhone.
 - **Changed default:** a step now clears at most 25 m (was a fixed 50 m); the default is 25 m. Everyone starts at 25 m until they move the slider. Say so in the changelog.
