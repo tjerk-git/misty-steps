@@ -165,6 +165,8 @@ fun MistyScreen() {
 
     // Locate: when the button was tapped (null: nothing waiting), whether the camera already flew for that tap,
     // and what to tell the user while a fresh fix is fetched.
+    // A pin goes where the crosshair is, so while placing one the camera only ever follows GPS.
+    LaunchedEffect(placing) { map.allowApprox = !placing }
     var tappedAt by remember { mutableStateOf<Long?>(null) }
     var flown by remember { mutableStateOf(false) }
     var flownApprox by remember { mutableStateOf(false) }

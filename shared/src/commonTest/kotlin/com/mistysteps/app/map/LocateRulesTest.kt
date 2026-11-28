@@ -170,4 +170,27 @@ class LocateRulesTest {
     fun pickTargetNullWhenNothing() {
         assertEquals(null, LocateRules.pickTarget(null, null, now))
     }
+
+    @Test
+    fun aRoughButFreshGpsFixBeatsAnApprox() {
+        assertEquals(LocateStatus.Improving(183), LocateRules.status(fix(now - 1_000, accuracy = 182.65f), now, tappedNow, approx()))
+    }
+
+    @Test
+    fun pickTargetKeepsAGpsFixThatIsTwentySecondsOld() {
+        val gps = fix(now - 20_000)
+        assertEquals(gps, LocateRules.pickTarget(gps, approx(), now))
+    }
+
+    @Test
+    fun pickTargetSwitchesToApproxAfterTheGpsGrace() {
+        val a = approx()
+        assertEquals(a, LocateRules.pickTarget(fix(now - LocateRules.GPS_GRACE_MS - 1), a, now))
+    }
+
+    @Test
+    fun pickTargetKeepsGpsExactlyAtTheGraceLimit() {
+        val gps = fix(now - LocateRules.GPS_GRACE_MS)
+        assertEquals(gps, LocateRules.pickTarget(gps, approx(), now))
+    }
 }

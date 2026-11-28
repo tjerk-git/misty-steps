@@ -39,10 +39,13 @@ class MapController(context: Context) {
     private val feed = LocationFeed(context)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
-    // The camera looks at a fresh GPS fix, else at a fresh network position (rough, but there at once), else the old fix.
+    /** False while a pin is being placed: the crosshair must never glide to a rough network position. */
+    @Volatile var allowApprox = true
+
+    // The camera looks at a recent GPS fix, else at a fresh network position (rough, but there at once), else the old fix.
     private val map = MistyMap(context, MapsGraph.packs) {
         val now = System.currentTimeMillis()
-        LocateRules.pickTarget(currentFix(now), approxFix(now), now)?.let { LatLon(it.lat, it.lon) }
+        LocateRules.pickTarget(currentFix(now), if (allowApprox) approxFix(now) else null, now)?.let { LatLon(it.lat, it.lon) }
     }
     private val fog = FogView(context, map.projection)
     private val markers = MarkersView(context, map.projection) { feed.fix.value }

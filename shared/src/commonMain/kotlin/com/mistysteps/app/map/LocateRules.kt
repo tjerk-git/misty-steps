@@ -20,6 +20,9 @@ object LocateRules {
     const val TIMEOUT_MS = 20_000L
     const val GOOD_ACCURACY_M = 35f
 
+    /** A GPS fix this young still wins as the map target over a rough network fix, so following does not swing between them. */
+    const val GPS_GRACE_MS = 30_000L
+
     /** True when [fix] is recent enough to fly to; an old fix (the last place you were) is not. */
     fun readyToFly(fix: Fix?, now: Long): Boolean = fix != null && !FixRules.isStale(fix, now)
 
@@ -31,9 +34,13 @@ object LocateRules {
     fun shouldFlyApprox(gps: Fix?, approx: Fix?, now: Long, tappedAt: Long, flown: Boolean): Boolean =
         !flown && now - tappedAt < TIMEOUT_MS && !readyToFly(gps, now) && readyToFly(approx, now)
 
-    /** Where the map looks: a fresh GPS fix, else a fresh network fix, else the old GPS fix (the last place you were). */
+    /**
+     * Where the map looks: a GPS fix up to [GPS_GRACE_MS] old, else a fresh network fix, else the old GPS fix (the last place
+     * you were). The grace is longer than "fresh" so weak GPS that reports every 8 to 15 s does not make the camera jump to
+     * the network position and back.
+     */
     fun pickTarget(gps: Fix?, approx: Fix?, now: Long): Fix? = when {
-        readyToFly(gps, now) -> gps
+        gps != null && now - gps.time <= GPS_GRACE_MS -> gps
         readyToFly(approx, now) -> approx
         else -> gps
     }
