@@ -32,6 +32,9 @@ final class FogModel: ObservableObject {
 
     var count: Int { Int(index.count) }
 
+    /// True once the walk being recorded has stored its first spot (the opening clearing then gives way to the real spots).
+    var sessionHasSpots: Bool { sessionPoints > 0 }
+
     /// The last place a spot was cleared, for the stats when there is no fix yet.
     private(set) var lastKnown: CLLocationCoordinate2D?
 

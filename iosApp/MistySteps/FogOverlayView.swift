@@ -29,6 +29,14 @@ final class FogOverlayView: UIView {
     private var lastTick: CFTimeInterval = 0
     private var paletteAt: CFTimeInterval = -1000
     private var displayLink: CADisplayLink?
+
+    // The opening clearing (see OpeningClearing in shared): only drawn, never stored. It is added to the mask as one more spot.
+    var locationProvider: (() -> CLLocation?)?
+    private var previewSpot: CLLocationCoordinate2D?
+    private var previewShownAt: CFTimeInterval = 0
+    private var previewDirty = false
+    private var lastPreviewBuild: CFTimeInterval = 0
+    private var lastPreviewCheck: CFTimeInterval = 0
     private let brush = FogOverlayView.makeBrush()
 
     /// Wall time of the last mask build in ms, for the perf readout.
@@ -77,6 +85,30 @@ final class FogOverlayView: UIView {
         lastTick = now
         if now - paletteAt > 60 { updatePalette() }
         placeSwirls()
+        // Look at the position about once a second, and rebuild the mask while the clearing is still opening.
+        if now - lastPreviewCheck > 1 { lastPreviewCheck = now; updatePreview(locationProvider?()) }
+        if previewSpot != nil, now - lastPreviewBuild > 0.1, OpeningClearing.shared.progress(elapsedMs: Int64((now - previewShownAt) * 1000)) < 1 {
+            lastPreviewBuild = now
+            previewDirty = true
+            mapMoved()
+        }
+    }
+
+    /// Shows or hides the opening clearing for the newest fix: only on fog, only while the walk has no spot yet, only for a recent fix.
+    func updatePreview(_ location: CLLocation?) {
+        guard let l = location, abs(l.timestamp.timeIntervalSinceNow) <= 30 else { setPreview(nil); return }
+        let cleared = PinRules.shared.isCleared(index: model.index, lat: l.coordinate.latitude, lon: l.coordinate.longitude)
+        let show = OpeningClearing.shared.visible(hasPosition: true, recording: model.session != nil,
+                                                  sessionHasSpots: model.sessionHasSpots, clearedHere: cleared)
+        setPreview(show ? l.coordinate : nil)
+    }
+
+    private func setPreview(_ at: CLLocationCoordinate2D?) {
+        if at == nil && previewSpot == nil { return }
+        if previewSpot == nil { previewShownAt = CACurrentMediaTime() }
+        previewSpot = at
+        previewDirty = true
+        mapMoved()
     }
 
     /// Puts the two swirl layers where they belong: they follow the map, plus a slow drift of their own.
@@ -127,7 +159,7 @@ final class FogOverlayView: UIView {
         guard enabled, let map, bounds.width > 0 else { return }
         let view = currentView(map)
         worldOffset = CGPoint(x: view.offX / resolution, y: view.offY / resolution)
-        if MaskPlan.shared.needsRebuild(built: requested, now: view) { request(view) }
+        if previewDirty || MaskPlan.shared.needsRebuild(built: requested, now: view) { previewDirty = false; request(view) }
         place(view)
     }
 
@@ -166,7 +198,16 @@ final class FogOverlayView: UIView {
         let minY = -spec.offY / spec.k - pad
         let maxX = (Double(spec.w) - spec.offX) / spec.k + pad
         let maxY = (Double(spec.h) - spec.offY) / spec.k + pad
-        let spots = model.index.snapshotData(minX: minX, minY: minY, maxX: maxX, maxY: maxY)
+        var spots = model.index.snapshotData(minX: minX, minY: minY, maxX: maxX, maxY: maxY)
+        if let p = previewSpot {
+            // One extra spot for the opening clearing, at least a lantern wide whatever the zoom (the mask is half resolution).
+            let progress = Double(OpeningClearing.shared.progress(elapsedMs: Int64((CACurrentMediaTime() - previewShownAt) * 1000)))
+            let real = Mercator.shared.metersToUnits(meters: FogSettings.shared.startRadiusM, lat: p.latitude) * spec.k
+            let minPx = Double(OpeningClearing.shared.MIN_RADIUS_DP) * resolution
+            let radius = Double(OpeningClearing.shared.radiusPx(realPx: Float(real), minPx: Float(minPx))) * progress
+            var triple = [Mercator.shared.x(lon: p.longitude), Mercator.shared.y(lat: p.latitude), radius / spec.k]
+            spots.append(Data(bytes: &triple, count: 3 * MemoryLayout<Double>.size))
+        }
         if building { waiting = (spec, spots); return }
         start(spec, spots)
     }

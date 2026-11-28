@@ -4,6 +4,8 @@ import Foundation
 /// Where you are, from Core Location. The iOS counterpart of Android's LocationFeed.
 final class LocationModel: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published var coordinate: CLLocationCoordinate2D?
+    /// The newest fix with its time, for the opening clearing (the published coordinate drops it).
+    private(set) var lastLocation: CLLocation?
     /// Every fix, for the recorder (the published coordinate only drives the camera).
     var onFix: ((CLLocation) -> Void)?
     /// More listeners for every fix (the character on the map).
@@ -48,6 +50,7 @@ final class LocationModel: NSObject, ObservableObject, CLLocationManagerDelegate
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         for l in locations { onFix?(l); observers.forEach { $0(l) } }
+        lastLocation = locations.last ?? lastLocation
         coordinate = locations.last?.coordinate
     }
 

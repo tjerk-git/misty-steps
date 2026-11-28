@@ -41,6 +41,8 @@ struct MapView: UIViewRepresentable {
         context.coordinator.fog = fog
         context.coordinator.character = character
         locationModel.observeFixes { [weak character] in character?.offer($0) }
+        fog.locationProvider = { [weak locationModel] in locationModel?.lastLocation }
+        locationModel.observeFixes { [weak fog] in fog?.updatePreview($0) }
         context.coordinator.model = fogModel
         centerProbe.center = { [weak map] in map?.centerCoordinate }
         context.coordinator.pinsModel = pinsModel
