@@ -25,6 +25,11 @@ struct ContentView: View {
     @State private var postcardWalk: Int64?
     @State private var backupHost: IosBackupHost?
     @State private var hint: String?
+    // The locate button: when it was tapped, whether the camera already went for that tap, and what to tell you meanwhile.
+    @State private var tappedAt: Date?
+    @State private var locateFlown = false
+    @State private var locateMessage: String?
+    @State private var locating = false
     @State private var showPinTip = false
     @State private var pickerPreselect: Set<String> = []
     @State private var offerDismissed = Set(UserDefaults.standard.stringArray(forKey: "offer_dismissed") ?? [])
@@ -103,9 +108,32 @@ struct ContentView: View {
 
     private func grantedAction(_ what: AfterGrant) {
         location.start()
-        following = true
-        if what == .wander { fog.beginWalk(); showHint(IosTextsKt.pocketHintText()) } else if location.coordinate == nil { showHint(IosTextsKt.pinLookingHint()) }
+        if what == .wander { following = true }
+        if what == .wander { fog.beginWalk(); showHint(IosTextsKt.pocketHintText()) } else { tappedAt = Date(); locateFlown = false }
     }
+
+    /// After a tap on the locate button: go to a fresh fix as soon as there is one (never to an old one), and say what is going on.
+    private func runLocate() async {
+        guard let tapped = tappedAt else { return }
+        while !Task.isCancelled {
+            let now = Date()
+            let l = location.lastLocation
+            let ui = IosLocateKt.locateUi(hasFix: l != nil, fixTimeMs: ms(l?.timestamp ?? now), accuracyM: Float(l?.horizontalAccuracy ?? -1),
+                                          nowMs: ms(now), tappedAtMs: ms(tapped), flown: locateFlown)
+            if ui.fly { following = true; locateFlown = true }
+            locateMessage = ui.message
+            locating = ui.busy
+            if ui.notFound {
+                try? await Task.sleep(nanoseconds: 6_000_000_000)
+                locateMessage = nil; locating = false
+                return
+            }
+            if ui.message == nil && !ui.busy { return }
+            try? await Task.sleep(nanoseconds: 500_000_000)
+        }
+    }
+
+    private func ms(_ d: Date) -> Int64 { Int64(d.timeIntervalSince1970 * 1000) }
 
     private func showHint(_ text: String) {
         hint = text
@@ -129,7 +157,7 @@ struct ContentView: View {
             }
             HubView(fog: fog, pill: pillModel, showPinTip: showPinTip, onDismissPinTip: dismissPinTip,
                     onStats: { app.route = .stats }, onYou: { app.route = .you },
-                    onLocate: locate, onPin: dropPin, onRecord: record, eraser: eraser,
+                    onLocate: locate, locating: locating, onPin: dropPin, onRecord: record, eraser: eraser,
                     pendingPinKey: pendingPin?.key,
                     onKnot: { if pendingPin != nil { pendingPin = nil } else { choosingPin = true } },
                     onCancelPlacing: { pendingPin = nil }, onDropPin: dropPendingPin)
@@ -169,7 +197,7 @@ struct ContentView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 .padding(.horizontal, 84).padding(.bottom, 112)
             }
-            if let hint {
+            if let hint = locateMessage ?? hint {
                 Text(hint).font(.system(size: MistyType.body)).foregroundStyle(Misty.ink).padding(.horizontal, 16).padding(.vertical, 10)
                     .background(Misty.frost, in: Capsule()).shadow(color: .black.opacity(0.15), radius: 4, y: 2)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).padding(.bottom, 100).allowsHitTesting(false)
@@ -288,6 +316,8 @@ struct ContentView: View {
             if UserDefaults.standard.integer(forKey: "autostart") > 0 { fog.beginWalk() }
             // Test hook: -pointerdemo 1 starts with the camera not following you, so moving the simulated location off-screen shows the pointer.
             if UserDefaults.standard.integer(forKey: "pointerdemo") > 0 { following = false }
+            // Test hook: -locatedemo 1 taps the locate button once the screen is up (the simulator cannot tap from the command line).
+            if UserDefaults.standard.integer(forKey: "locatedemo") > 0 { DispatchQueue.main.asyncAfter(deadline: .now() + 2) { locate() } }
             // Test hook (demo video): -demochar <id> picks that character after -demochardelay seconds (default 3), so the picker shows the choice move.
             if let id = UserDefaults.standard.string(forKey: "demochar") {
                 let delay = UserDefaults.standard.object(forKey: "demochardelay") != nil ? UserDefaults.standard.double(forKey: "demochardelay") : 3
@@ -302,6 +332,7 @@ struct ContentView: View {
         .sheet(isPresented: $eraser.showSheet) { EraserSheet(eraser: eraser, purchases: eraser.purchases) }
         .onChange(of: eraser.active) { _, active in if active { pendingPin = nil; choosingPin = false } }
         .onChange(of: eraser.hint) { _, h in if let h { showHint(h); eraser.hint = nil } }
+        .task(id: tappedAt) { await runLocate() }
         .onChange(of: app.route == nil) { _, mapShown in
             if !mapShown { eraser.mapCovered() }
             pillModel.mapShown = mapShown

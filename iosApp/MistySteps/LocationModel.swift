@@ -51,7 +51,8 @@ final class LocationModel: NSObject, ObservableObject, CLLocationManagerDelegate
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         for l in locations { onFix?(l); observers.forEach { $0(l) } }
         lastLocation = locations.last ?? lastLocation
-        coordinate = locations.last?.coordinate
+        // The camera only follows a recent fix: right after launch Core Location may hand over the last place you were, hours old.
+        if let last = locations.last, abs(last.timestamp.timeIntervalSinceNow) <= 30 { coordinate = last.coordinate }
     }
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {

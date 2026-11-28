@@ -32,6 +32,8 @@ struct HubView: View {
     let onStats: () -> Void
     let onYou: () -> Void
     let onLocate: () -> Void
+    /// True while the locate button waits for a fresh fix: it shows a spinner.
+    var locating: Bool = false
     let onPin: () -> Void
     let onRecord: () -> Void
     @ObservedObject var eraser: EraserModel
@@ -132,7 +134,9 @@ struct HubView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                     .padding(.trailing, 20).padding(.bottom, 252)
             }
-            round(action: onLocate, label: IosTextsKt.showMyLocationText()) { Image(systemName: "scope").font(.system(size: 24, weight: .regular)) }
+            round(action: onLocate, label: IosTextsKt.showMyLocationText()) {
+                if locating { ProgressView().progressViewStyle(.circular).tint(Misty.ink) } else { Image(systemName: "scope").font(.system(size: 24, weight: .regular)) }
+            }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                 .padding(.trailing, 20).padding(.bottom, 180)
             // The Bowen knot: choose a pin, then move the map and drop it where you want it.
