@@ -84,7 +84,7 @@ object FogStore {
         db = TrailDatabase(context.applicationContext)
         PinStore.init(db)
         prefs = context.getSharedPreferences("misty", Context.MODE_PRIVATE)
-        FogSettings.clearRadiusM = prefs.getFloat(KEY_CLEAR_RADIUS, FogSettings.MEDIUM_M.toFloat()).toDouble()
+        FogSettings.clearRadiusM = FogSettings.normalize(prefs.getFloat(KEY_CLEAR_RADIUS, FogSettings.DEFAULT_M.toFloat()).toDouble())
         _distanceMeters.value = prefs.getFloat("distance_m", 0f).toDouble()
         savedDistance = _distanceMeters.value
         io.execute {
@@ -96,8 +96,9 @@ object FogStore {
 
     /** Saves how much mist a step clears; applies to spots recorded from now on. */
     fun setClearRadius(context: Context, radiusM: Double) {
-        FogSettings.clearRadiusM = radiusM
-        context.applicationContext.getSharedPreferences("misty", Context.MODE_PRIVATE).edit().putFloat(KEY_CLEAR_RADIUS, radiusM.toFloat()).apply()
+        val whole = FogSettings.normalize(radiusM)
+        FogSettings.clearRadiusM = whole
+        context.applicationContext.getSharedPreferences("misty", Context.MODE_PRIVATE).edit().putFloat(KEY_CLEAR_RADIUS, whole.toFloat()).apply()
     }
 
     /**

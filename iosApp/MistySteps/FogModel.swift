@@ -42,7 +42,7 @@ final class FogModel: ObservableObject {
     init(store: SQLiteTrailStore) {
         self.store = store
         let saved = UserDefaults.standard.double(forKey: "clear_radius_m")
-        if saved > 0 { FogSettings.shared.clearRadiusM = saved }
+        if saved > 0 { FogSettings.shared.clearRadiusM = FogSettings.shared.normalize(radiusM: saved) }
         for p in store.loadAll() {
             index.add(lat: p.lat, lon: p.lon, radiusMeters: p.radius)
             if p.eraseStroke == nil { // erased mist has no footsteps

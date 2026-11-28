@@ -1,5 +1,7 @@
 package com.mistysteps.app.data
 
+import kotlin.math.roundToInt
+
 /** Values shared by the fog logic on every platform. */
 object FogConstants {
     /** The radius every spot had before it became a setting; spots stored without a radius get this. */
@@ -11,21 +13,20 @@ object FogConstants {
 
 /** How much mist a step clears, as picked in the settings. Platforms keep the choice and set [clearRadiusM] at start. */
 object FogSettings {
-    const val LITTLE_M = 10.0
-    const val MEDIUM_M = 25.0
-    const val LOT_M = 50.0
-
-    /** The three choices, smallest first. */
-    val LEVELS = listOf(LITTLE_M, MEDIUM_M, LOT_M)
+    /** The range of the slider, in whole metres. */
+    const val MIN_M = 5.0
+    const val MAX_M = 25.0
+    const val DEFAULT_M = 25.0
 
     /** Radius of the mist cleared around each new spot. */
-    var clearRadiusM = MEDIUM_M
+    var clearRadiusM = DEFAULT_M
 
     /** The spot where a walk starts gets a clearing twice as big. */
     val startRadiusM: Double get() = clearRadiusM * 2
 
-    /** The slider position (0 to 2) for a stored radius; anything unknown becomes the middle. */
-    fun levelOf(radiusM: Double): Int = LEVELS.indexOf(radiusM).let { if (it < 0) 1 else it }
+    /** A stored or dragged radius as a whole number of metres inside the range; an old 50 m becomes 25, NaN the default. */
+    fun normalize(radiusM: Double): Double =
+        if (radiusM.isNaN()) DEFAULT_M else radiusM.roundToInt().coerceIn(MIN_M.toInt(), MAX_M.toInt()).toDouble()
 }
 
 data class TrailPoint(

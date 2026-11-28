@@ -269,10 +269,8 @@
     <!-- Anonymous open count -->
     <!-- Usage counts card -->
     <string name="radius_title">Mist cleared</string>
+    <string name="radius_value">%1$d m</string>
     <string name="radius_body">How much mist a step clears. Applies to new steps only.</string>
-    <string name="radius_little">Very little</string>
-    <string name="radius_medium">Medium</string>
-    <string name="radius_lot">A lot</string>
     <string name="usage_title">Usage counts</string>
     <string name="usage_body">Count how often the app is opened, anonymously.</string>
     <string name="usage_what">What is sent</string>

@@ -87,9 +87,10 @@ fun youViewController(
                 radiusCard = {
                     var radius by remember { mutableStateOf(FogSettings.clearRadiusM) }
                     ClearRadiusCard(radius) {
-                        radius = it
-                        FogSettings.clearRadiusM = it
-                        defaults.setDouble(it, forKey = "clear_radius_m")
+                        val whole = FogSettings.normalize(it)
+                        radius = whole
+                        FogSettings.clearRadiusM = whole
+                        defaults.setDouble(whole, forKey = "clear_radius_m")
                     }
                 },
                 usageCard = {

@@ -9,8 +9,8 @@ the section down under its version and date. Older releases: see "Releases" in `
 
 Branch `clear-radius-typography` (commit e69e8a5), not merged to main yet.
 
-- **New: Mist cleared setting.** You > Settings has a slider: very little (10 m), medium (25 m) or a lot (50 m). Pixel art of each end and the distance under each stop. New steps only; old spots keep their size. Android and iPhone.
-- **Changed default:** a step now clears 25 m (was a fixed 50 m). Existing users drop to medium until they move the slider. Say so in the changelog.
+- **New: Mist cleared setting.** You > Settings has a slider from 5 to 25 m under one big circle that grows and shrinks as you drag, with the distance under the circle. New steps only; old spots keep their size. Android and iPhone.
+- **Changed default:** a step now clears at most 25 m (was a fixed 50 m); the default is 25 m. Everyone starts at 25 m until they move the slider. Say so in the changelog.
 - **Changed: type.** All text follows one golden-ratio scale (9.9, 16, 25.9, 41.9) and nothing is in all caps. Card titles and section headers are body size, semibold. Fine print (hints, small labels) is smaller than before.
 - **Changed: locate button shows what it is doing (Android).** A spinner on the button and a short message while it finds you ("Looking for you in the mist...", "Getting a better fix (about 40 m)", or "Can't find you yet" after 20 s). It no longer flies to an old position (for example Groningen after a trip to Leeuwarden); it flies once a fresh fix arrives. Also: if Location was off when the app opened, tapping locate registers GPS again. iPhone: not yet.
 - **Internal:** recorder places spots at most one radius apart, so a small radius leaves no gaps. `FogSettings` and `MistyType` in `shared`.

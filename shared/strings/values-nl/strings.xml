@@ -268,10 +268,8 @@
     <!-- Anonymous open count -->
     <!-- Usage counts card -->
     <string name="radius_title">Mist weggehaald</string>
+    <string name="radius_value">%1$d m</string>
     <string name="radius_body">Hoeveel mist een stap weghaalt. Geldt alleen voor nieuwe stappen.</string>
-    <string name="radius_little">Heel weinig</string>
-    <string name="radius_medium">Gemiddeld</string>
-    <string name="radius_lot">Veel</string>
     <string name="usage_title">Gebruikstellingen</string>
     <string name="usage_body">Tel anoniem hoe vaak de app wordt geopend.</string>
     <string name="usage_what">Wat wordt verstuurd</string>

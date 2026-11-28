@@ -117,23 +117,16 @@ class WalkRecorderTest {
     @Test fun theChosenRadiusIsUsedForEverySpot() {
         val before = FogSettings.clearRadiusM
         try {
-            FogSettings.clearRadiusM = FogSettings.LITTLE_M
+            FogSettings.clearRadiusM = FogSettings.MIN_M
             val r = WalkRecorder()
             val first = assertNotNull(r.onFix(fix(0), 1L))
-            assertEquals(20.0, first.points[0].radius)
+            assertEquals(10.0, first.points[0].radius)
             val step = assertNotNull(r.onFix(fix(100, 70), 1L))
-            // Spots at most one radius apart so a small clearing leaves no gaps: 100 m / 10 m = 10 steps.
-            assertEquals(10, step.points.size)
-            assertTrue(step.points.all { it.radius == 10.0 })
+            // Spots at most one radius apart so a small clearing leaves no gaps: 100 m / 5 m = 20 steps.
+            assertEquals(20, step.points.size)
+            assertTrue(step.points.all { it.radius == 5.0 })
         } finally {
             FogSettings.clearRadiusM = before
         }
-    }
-
-    @Test fun levelsMapToSliderPositions() {
-        assertEquals(0, FogSettings.levelOf(10.0))
-        assertEquals(1, FogSettings.levelOf(25.0))
-        assertEquals(2, FogSettings.levelOf(50.0))
-        assertEquals(1, FogSettings.levelOf(33.0))
     }
 }
