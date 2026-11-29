@@ -1,0 +1,7 @@
+- Zooming no longer makes the mist glitch.
+- New: choose how much mist a step clears, 5 to 25 m. The default is now 25 m (was 50 m).
+- The mist opens around you as soon as the app finds you.
+- Finding you is clearer and faster, with a status message.
+- Calmer text, and nothing in capital letters.
+- A first look at Curious places, coming soon.
+- The welcome pages are new and show once more.

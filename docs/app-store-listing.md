@@ -4,7 +4,7 @@ Paste these into https://appstoreconnect.apple.com (Misty Steps, iOS App, versio
 
 ## App Information (not per version)
 - Name (30): `Misty Steps`
-- Subtitle (30): `Walk and lift the mist` (EN) / `Wandel en til de mist op` (NL)
+- Subtitle (30): `Wandering is mysterious` (EN) / `Dwalen is mysterieus` (NL)
 - Category: Primary Health & Fitness, secondary Travel (or Navigation)
 - Content rights: no third-party content that needs rights (map data is OpenStreetMap, credited in the app)
 - Age rating: answer "None" to every question (no user content, no web access beyond downloading maps, no gambling): result 4+
@@ -13,12 +13,14 @@ Paste these into https://appstoreconnect.apple.com (Misty Steps, iOS App, versio
 ## English (Netherlands) / primary
 
 **Promotional text (170, can change any time)**
-Your neighbourhood starts hidden in mist. Walk, and the mist lifts. No accounts, no scores, no ads: just you and the map of where you live.
+Go out, explore and discover. Your neighbourhood starts hidden in mist, and wandering lifts it. Not a tracker: no scores, no streaks, no accounts, no ads.
 
 **Description (4000)**
 Misty Steps turns the streets around you into a map you uncover by walking.
 
 Everything starts hidden in drifting mist. Tap Start wandering, go outside, and the mist lifts wherever you walk. Over weeks and months your own map of the place you live takes shape, one street at a time.
+
+This is about exploring and discovering, not tracking. There are no scores, streaks or leaderboards: the mist is just a reason to go out and find what is around you.
 
 What you get
 - A calm fog-of-war map of the Netherlands that clears as you walk
@@ -54,15 +56,17 @@ First version of Misty Steps for iPhone.
 
 ## Nederlands (Netherlands)
 
-**Subtitel (30):** `Wandel en til de mist op`
+**Subtitel (30):** `Dwalen is mysterieus`
 
 **Promotietekst (170)**
-Je buurt begint verborgen in de mist. Loop, en de mist trekt weg. Geen accounts, geen scores, geen reclame: alleen jij en de kaart van waar je woont.
+Ga op pad, verken en ontdek. Je buurt begint verborgen in de mist, en dwalen ruimt hem op. Geen tracker: geen scores, geen reeksen, geen accounts, geen reclame.
 
 **Beschrijving (4000)**
 Misty Steps verandert de straten om je heen in een kaart die je ontdekt door te lopen.
 
 Alles begint verborgen in drijvende mist. Tik op Start wandelen, ga naar buiten, en de mist trekt weg waar je loopt. Na weken en maanden ontstaat je eigen kaart van de plek waar je woont, straat voor straat.
+
+Dit gaat over verkennen en ontdekken, niet over bijhouden. Er zijn geen scores, reeksen of ranglijsten: de mist is gewoon een reden om erop uit te gaan en te vinden wat er om je heen is.
 
 Wat je krijgt
 - Een rustige mistkaart van Nederland die opklaart terwijl je loopt

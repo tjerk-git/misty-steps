@@ -220,11 +220,11 @@ struct ContentView: View {
             }
             switch app.route {
             case .onboarding:
-                OnboardingHostView(onDone: { app.finishOnboarding(hasTrailPoints: fog.count > 0) },
-                                   onSkip: { app.finishOnboarding(hasTrailPoints: fog.count > 0) }).ignoresSafeArea()
+                OnboardingHostView(onDone: { app.finishOnboarding() },
+                                   onSkip: { app.finishOnboarding() }).ignoresSafeArea()
             case .picker:
                 PickerHostView(provinces: packs.provinces, packs: packs.manager, preselected: pickerPreselect, existingUser: fog.count > 0,
-                               onDone: { app.finishPicker(hasTrailPoints: fog.count > 0) })
+                               onDone: { app.finishPicker() })
                     .id(packs.provinces?.count ?? -1) // rebuilt when the catalog arrives
                     .ignoresSafeArea()
             case .stats:
@@ -309,7 +309,7 @@ struct ContentView: View {
             case "open": if let first = pins.all.first { pinSheet = .open(id: first.id) }
             default: break
             }
-            app.start(hasTrailPoints: fog.count > 0)
+            app.start()
             location.onFix = { fog.onLocation($0) }
             location.onAnswer = { allowed in
                 if allowed { grantedAction(afterGrant) } else { dialog = .settings }

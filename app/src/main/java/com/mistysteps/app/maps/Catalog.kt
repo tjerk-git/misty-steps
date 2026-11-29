@@ -28,6 +28,7 @@ class Catalog(val year: Int, val dataDate: String, val provinces: List<PackEntry
             val format = json.getInt("format")
             if (format > FORMAT) throw CatalogFormatException(format)
             val year = json.getInt("year")
+            val catalogCountry = json.optString("country", "nl").lowercase()
             val list = json.getJSONArray("provinces")
             val provinces = (0 until list.length()).map { i ->
                 val o = list.getJSONObject(i)
@@ -39,6 +40,7 @@ class Catalog(val year: Int, val dataDate: String, val provinces: List<PackEntry
                     bbox = (0 until bbox.length()).map { bbox.getDouble(it) },
                     map = fileRef(o.getJSONObject("map")),
                     stats = o.optJSONObject("stats")?.let(::fileRef),
+                    country = o.optString("country", catalogCountry).lowercase(),
                 )
             }
             return Catalog(year, json.getString("dataDate"), provinces)

@@ -34,18 +34,17 @@ final class AppModel: ObservableObject {
         defaults.set(true, forKey: RatAnnouncement.shared.SEEN_KEY)
         ratSeen = true
     }
-    private let onboardingDone = "onboarding_done"
     private let pickerSeen = "picker_seen"
 
     /// True once the picker exists on this platform; until then its stage counts as seen.
     var pickerAvailable = false
 
-    /// The first step still due, or nil when the first-run flow is finished. [hasTrailPoints]: an existing user skips the onboarding.
-    private func dueStage(hasTrailPoints: Bool) -> Route? {
+    /// The first step still due, or nil when the first-run flow is finished. The onboarding is shown again whenever the version
+    /// the app ships (FirstRun.ONBOARDING_VERSION) is newer than the one this phone has seen, existing users and testers included.
+    private func dueStage() -> Route? {
         let stage = FirstRun.shared.stage(
-            onboardingDone: defaults.bool(forKey: onboardingDone),
-            pickerSeen: defaults.bool(forKey: pickerSeen),
-            hasTrailPoints: hasTrailPoints)
+            onboardingSeen: Int32(defaults.integer(forKey: FirstRun.shared.ONBOARDING_VERSION_KEY)),
+            pickerSeen: defaults.bool(forKey: pickerSeen))
         switch stage {
         case .onboarding: return .onboarding
         case .picker: return pickerAvailable ? .picker : nil // no picker on this platform yet: nothing more to ask
@@ -54,24 +53,24 @@ final class AppModel: ObservableObject {
     }
 
     /// At launch: show the first step that is due. A launch argument `-route <page>` opens that page instead (for testing).
-    func start(hasTrailPoints: Bool) {
+    func start() {
         started = true
         // Test hook: -ratcard 1 shows the Santa Rat card whatever the saved flag says.
         if defaults.integer(forKey: "ratcard") > 0 { route = nil; ratSeen = false; return }
         if let forced = defaults.string(forKey: "route"), let r = Route(rawValue: forced) { route = r; return }
-        route = dueStage(hasTrailPoints: hasTrailPoints)
+        route = dueStage()
     }
 
     /// A first-run page was finished: remember it and show the next step, if any.
-    func finishOnboarding(hasTrailPoints: Bool) {
-        defaults.set(true, forKey: onboardingDone)
-        route = dueStage(hasTrailPoints: hasTrailPoints)
+    func finishOnboarding() {
+        defaults.set(Int(FirstRun.shared.ONBOARDING_VERSION), forKey: FirstRun.shared.ONBOARDING_VERSION_KEY)
+        route = dueStage()
     }
 
-    func finishPicker(hasTrailPoints: Bool) {
+    func finishPicker() {
         defaults.set(true, forKey: pickerSeen)
-        defaults.set(true, forKey: onboardingDone)
-        route = dueStage(hasTrailPoints: hasTrailPoints)
+        defaults.set(Int(FirstRun.shared.ONBOARDING_VERSION), forKey: FirstRun.shared.ONBOARDING_VERSION_KEY)
+        route = dueStage()
     }
 
     func close() { route = nil }

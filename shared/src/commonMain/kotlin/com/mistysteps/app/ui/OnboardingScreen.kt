@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -23,17 +25,20 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.graphics.vector.toPath
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -50,10 +55,14 @@ import com.mistysteps.app.resources.onboarding_4_title
 import com.mistysteps.app.resources.onboarding_choose
 import com.mistysteps.app.resources.onboarding_next
 import com.mistysteps.app.resources.onboarding_skip
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import com.mistysteps.app.character.Characters
 
 private const val PAGES = 4
+
+/** The Bowen knot of the pin button (same outline as ic_bowen_knot.xml on Android), on a 24 by 24 grid. */
+private const val KNOT_PATH = "M9,9H15V15H9Z M9,9V6A3,3 0 1 0 6,9H9 M15,9V6A3,3 0 1 1 18,9H15 M9,15V18A3,3 0 1 1 6,15H9 M15,15V18A3,3 0 1 0 18,15H15"
 
 /** The page that explains the long-press pin; the one after it is the privacy page. */
 private const val PIN_PAGE = 2
@@ -65,8 +74,9 @@ private const val PIN_PAGE = 2
  */
 @Composable
 fun OnboardingScreen(onDone: () -> Unit, onSkip: () -> Unit, startPage: Int = 0) {
-    var page by rememberSaveable { mutableIntStateOf(startPage.coerceIn(0, PAGES - 1)) }
-    PlatformBackHandler { if (page > 0) page-- else onSkip() }
+    val pager = rememberPagerState(initialPage = startPage.coerceIn(0, PAGES - 1)) { PAGES }
+    val scope = rememberCoroutineScope()
+    PlatformBackHandler { if (pager.currentPage > 0) scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } else onSkip() }
 
     val titles = listOf(Res.string.onboarding_1_title, Res.string.onboarding_2_title, Res.string.onboarding_3_title, Res.string.onboarding_4_title)
     val bodies = listOf(Res.string.onboarding_1_body, Res.string.onboarding_2_body, Res.string.onboarding_3_body, Res.string.onboarding_4_body)
@@ -81,45 +91,52 @@ fun OnboardingScreen(onDone: () -> Unit, onSkip: () -> Unit, startPage: Int = 0)
             Modifier
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(horizontal = 32.dp, vertical = 16.dp),
+                .padding(vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 32.dp), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = onSkip) { Text(stringResource(Res.string.onboarding_skip), color = Dusk) }
             }
-            Spacer(Modifier.weight(1f))
-            Illustration(page)
-            Spacer(Modifier.height(32.dp))
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start) {
-                Text(
-                    stringResource(titles[page]),
-                    fontFamily = FontFamily.Serif,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = MistyType.headline,
-                    lineHeight = MistyType.titleLine,
-                    color = Ink,
-                    textAlign = TextAlign.Start,
-                )
-                // Paragraphs are separated by a blank line in the string.
-                stringResource(bodies[page]).split("\n\n").forEach { paragraph ->
-                    Spacer(Modifier.height(12.dp))
-                    Text(paragraph, fontSize = MistyType.body, lineHeight = MistyType.bodyLine, color = Dusk, textAlign = TextAlign.Start)
+            // Swipe back and forth between the pages; the dots and the button follow the pager.
+            HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth()) { page ->
+                Column(
+                    Modifier.fillMaxSize().padding(horizontal = 32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Illustration(page)
+                    Spacer(Modifier.height(32.dp))
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start) {
+                        Text(
+                            stringResource(titles[page]),
+                            fontFamily = FontFamily.Serif,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = MistyType.headline,
+                            lineHeight = MistyType.headlineLine,
+                            color = Ink,
+                            textAlign = TextAlign.Start,
+                        )
+                        // Paragraphs are separated by a blank line in the string.
+                        stringResource(bodies[page]).split("\n\n").forEach { paragraph ->
+                            Spacer(Modifier.height(12.dp))
+                            Text(paragraph, fontSize = MistyType.body, lineHeight = MistyType.bodyLine, color = Dusk, textAlign = TextAlign.Start)
+                        }
+                    }
                 }
             }
-            Spacer(Modifier.weight(1f))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 repeat(PAGES) { i ->
-                    Box(Modifier.size(8.dp).background(if (i == page) Ink else Color(0xFFB9C1D6), CircleShape))
+                    Box(Modifier.size(8.dp).background(if (i == pager.currentPage) Ink else Color(0xFFB9C1D6), CircleShape))
                 }
             }
             Spacer(Modifier.height(20.dp))
             Button(
-                onClick = { if (page < PAGES - 1) page++ else onDone() },
-                modifier = Modifier.fillMaxWidth(),
+                onClick = { if (pager.currentPage < PAGES - 1) scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } else onDone() },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.White),
             ) {
                 Text(
-                    stringResource(if (page < PAGES - 1) Res.string.onboarding_next else Res.string.onboarding_choose),
+                    stringResource(if (pager.currentPage < PAGES - 1) Res.string.onboarding_next else Res.string.onboarding_choose),
                     fontSize = MistyType.body,
                 )
             }
@@ -187,11 +204,12 @@ private fun Illustration(page: Int) {
 }
 
 /**
- * The pin page: your character on a patch of cleared ground, a pin standing on it, and two rings where a finger holds the map.
+ * The pin page: your character on a patch of cleared ground, a pin standing on it, and the knot button that places it.
  * A little fog at the edge says why a pin needs cleared ground.
  */
 @Composable
 private fun PinScene(frames: SpriteFrames?, timeMs: Long) {
+    val knotPath = remember { PathParser().parsePathString(KNOT_PATH).toPath() }
     Box(
         Modifier
             .size(220.dp)
@@ -212,11 +230,17 @@ private fun PinScene(frames: SpriteFrames?, timeMs: Long) {
                     radius = 38.dp.toPx(),
                     center = Offset(center.x + 58.dp.toPx(), center.y + 36.dp.toPx()),
                 )
-                // Two rings where the finger holds the map, a touch point in the middle.
-                val press = Offset(center.x + 4.dp.toPx(), center.y - 34.dp.toPx())
-                drawCircle(Ember.copy(alpha = 0.28f), radius = 44.dp.toPx(), center = press, style = Stroke(width = 3.dp.toPx()))
-                drawCircle(Ember.copy(alpha = 0.55f), radius = 29.dp.toPx(), center = press, style = Stroke(width = 3.dp.toPx()))
-                drawCircle(Color(0x59 shl 24 or 0x2E3550), radius = 7.dp.toPx(), center = press)
+                // The knot button, as on the map: a white round button with a Bowen knot, ringed to say "tap here".
+                val button = Offset(center.x + 62.dp.toPx(), center.y - 70.dp.toPx())
+                drawCircle(Ember.copy(alpha = 0.28f), radius = 30.dp.toPx(), center = button, style = Stroke(width = 3.dp.toPx()))
+                drawCircle(Color(0x1F000000), radius = 22.dp.toPx(), center = button + Offset(0f, 2.dp.toPx()))
+                drawCircle(Color.White, radius = 22.dp.toPx(), center = button)
+                val k = 22.dp.toPx() / 24f * 1.1f
+                withTransform({ translate(button.x - 12f * k, button.y - 12f * k); scale(k, k, Offset.Zero) }) {
+                    drawPath(knotPath, Ink, style = Stroke(width = 1.8f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                }
+                // The pin hangs on the middle of the cleared ground.
+                val press = Offset(center.x + 4.dp.toPx(), center.y - 4.dp.toPx())
                 // The pin: a round head with a white dot, pointing at the touch point.
                 val tip = Offset(press.x, press.y + 8.dp.toPx())
                 val head = Offset(tip.x, tip.y - 26.dp.toPx())

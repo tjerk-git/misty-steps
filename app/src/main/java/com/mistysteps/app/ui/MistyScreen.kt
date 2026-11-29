@@ -117,7 +117,6 @@ private enum class PermissionDialog { RATIONALE, SETTINGS }
 
 /** Set once the long-press pin tip has been closed. */
 private const val PIN_TIP_SEEN = "pin_tip_seen"
-private const val ONBOARDING_DONE = "onboarding_done"
 private const val PICKER_SEEN = "picker_seen"
 private const val OFFER_DISMISSED = "offer_dismissed"
 
@@ -236,9 +235,9 @@ fun MistyScreen() {
     }
 
     fun stageNow(): String = FirstRun.stage(
-        onboardingDone = "ONBOARDING" in doneSteps || (!fresh && hints.getBoolean(ONBOARDING_DONE, false)),
+        onboardingSeen = if ("ONBOARDING" in doneSteps) FirstRun.ONBOARDING_VERSION
+            else if (fresh) 0 else hints.getInt(FirstRun.ONBOARDING_VERSION_KEY, 0),
         pickerSeen = "PICKER" in doneSteps || (!fresh && hints.getBoolean(PICKER_SEEN, false)),
-        hasTrailPoints = existingUser,
     ).name
 
     fun finishStep(step: FirstRunStage) {
@@ -246,8 +245,8 @@ fun MistyScreen() {
         firstRun = stageNow()
     }
 
-    // First launch: onboarding for a new install, the picker for everyone who hasn't seen it. Existing users
-    // (with trail points) skip the onboarding and get the province they walked most ticked.
+    // First launch: the onboarding for everyone who hasn't seen the current version (FirstRun.ONBOARDING_VERSION), then the
+    // picker for everyone who hasn't seen it. Existing users (with trail points) get the province they walked most ticked.
     LaunchedEffect(Unit) {
         if (firstRun != null) return@LaunchedEffect
         // Debug builds: `am start ... --ez fresh true` shows the new-install flow without touching the trail data.
@@ -781,14 +780,14 @@ fun MistyScreen() {
             ProvincePickerScreen(catalog?.provinces, packManager, pickerPreselect.toSet(), existingUser = false, onDone = { showPicker = false })
         }
         if (firstRun == FirstRunStage.ONBOARDING.name) {
-            val next = { hints.edit().putBoolean(ONBOARDING_DONE, true).apply(); finishStep(FirstRunStage.ONBOARDING) }
+            val next = { hints.edit().putInt(FirstRun.ONBOARDING_VERSION_KEY, FirstRun.ONBOARDING_VERSION).apply(); finishStep(FirstRunStage.ONBOARDING) }
             OnboardingScreen(onDone = next, onSkip = next)
         }
         if (firstRun == FirstRunStage.PICKER.name) {
             ProvincePickerScreen(
                 catalog?.provinces, packManager, pickerPreselect.toSet(), existingUser,
                 onDone = {
-                    hints.edit().putBoolean(ONBOARDING_DONE, true).putBoolean(PICKER_SEEN, true).apply()
+                    hints.edit().putInt(FirstRun.ONBOARDING_VERSION_KEY, FirstRun.ONBOARDING_VERSION).putBoolean(PICKER_SEEN, true).apply()
                     finishStep(FirstRunStage.PICKER)
                 },
             )

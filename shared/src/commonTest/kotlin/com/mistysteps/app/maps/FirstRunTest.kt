@@ -4,33 +4,28 @@ import kotlin.test.assertEquals
 import kotlin.test.Test
 
 class FirstRunTest {
-    private fun stage(onboardingDone: Boolean, pickerSeen: Boolean, hasTrail: Boolean) =
-        FirstRun.stage(onboardingDone, pickerSeen, hasTrail)
+    private val current = FirstRun.ONBOARDING_VERSION
 
     @Test
     fun aNewInstallGoesThroughOnboardingThenThePicker() {
-        assertEquals(FirstRunStage.ONBOARDING, stage(false, false, false))
-        assertEquals(FirstRunStage.PICKER, stage(true, false, false))
-        assertEquals(FirstRunStage.DONE, stage(true, true, false))
+        assertEquals(FirstRunStage.ONBOARDING, FirstRun.stage(0, false))
+        assertEquals(FirstRunStage.PICKER, FirstRun.stage(current, false))
+        assertEquals(FirstRunStage.DONE, FirstRun.stage(current, true))
     }
 
     @Test
-    fun anExistingUserWhoSawThePickerSeesNothing() {
-        assertEquals(FirstRunStage.DONE, stage(false, true, true))
-    }
-
-    @Test
-    fun anExistingUserWhoNeverSawThePickerSkipsOnboardingButGetsThePicker() {
-        assertEquals(FirstRunStage.PICKER, stage(false, false, true))
+    fun anExistingUserWhoSawAnOlderOnboardingSeesTheNewOneOnce() {
+        assertEquals(FirstRunStage.ONBOARDING, FirstRun.stage(current - 1, true))
+        assertEquals(FirstRunStage.DONE, FirstRun.stage(current, true))
     }
 
     @Test
     fun onboardingIsNotShownAgainOnceDone() {
-        assertEquals(FirstRunStage.PICKER, stage(true, false, false))
+        assertEquals(FirstRunStage.PICKER, FirstRun.stage(current, false))
     }
 
     @Test
-    fun everythingSeenShowsNothing() {
-        assertEquals(FirstRunStage.DONE, stage(true, true, true))
+    fun aNewerSavedVersionShowsNothingExtra() {
+        assertEquals(FirstRunStage.DONE, FirstRun.stage(current + 1, true))
     }
 }

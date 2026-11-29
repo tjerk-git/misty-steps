@@ -1,11 +1,13 @@
 The whole world starts out covered in drifting mist. The only way to clear it is to go outside: wherever you walk, cycle, skate or roll, the fog lifts and the map underneath appears. Your own neighbourhood turns into a map to uncover, one step at a time.
 
+Misty Steps is for exploring and discovering, not for tracking. There are no scores, streaks or leaderboards: the mist is just a reason to go out and find what is around you.
+
 <b>What it does</b>
 <ul>
 <li><b>Clear the fog:</b> press "Start wandering" and every place you pass clears in a circle of up to 25 m (you choose how big in You > Settings), even with the screen off and the phone in your pocket.</li>
 <li><b>Your trail:</b> each walk leaves a dotted line behind your character.</li>
 <li><b>A little companion:</b> pick a pixel-art cat, dog, sea otter, capybara, cow or horse. They all wear hiking boots.</li>
-<li><b>Your neighbourhood:</b> see how much of your neighbourhood, city, country and the world you've uncovered, and which streets you haven't walked yet.</li>
+<li><b>Your neighbourhood:</b> a quiet look at what you've uncovered, and which streets you haven't walked yet. A prompt to explore, not a score.</li>
 <li><b>Walk postcards:</b> after every walk, a postcard of your route to save or share.</li>
 <li><b>Mist through the day:</b> the fog turns rosy at sunrise and sunset and blue-grey at night.</li>
 <li><b>Own steam only:</b> walking, running, cycling, a wheelchair or mobility scooter all count. In a car or train (above 32 km/h) the fog stays put.</li>

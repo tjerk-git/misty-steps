@@ -74,10 +74,11 @@ final class PackStore: ObservableObject {
         }
         manager.setNeedsAppUpdate(value: false)
         let year = json["year"] as? Int ?? 0
+        let catalogCountry = (json["country"] as? String ?? "nl").lowercased()
         let list = (json["provinces"] as? [[String: Any]] ?? []).compactMap { o -> PackEntry? in
             guard let id = o["id"] as? String, let name = o["name"] as? String, let map = fileRef(o["map"] as? [String: Any]) else { return nil }
             let bbox = (o["bbox"] as? [Double] ?? []).map { KotlinDouble(value: $0) }
-            return PackEntry(id: id, name: name, year: Int32(o["year"] as? Int ?? year), bbox: bbox, map: map, stats: fileRef(o["stats"] as? [String: Any]))
+            return PackEntry(id: id, name: name, year: Int32(o["year"] as? Int ?? year), bbox: bbox, map: map, stats: fileRef(o["stats"] as? [String: Any]), country: (o["country"] as? String ?? catalogCountry).lowercased())
         }
         provinces = list
         return true
