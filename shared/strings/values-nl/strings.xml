@@ -245,6 +245,9 @@
     <string name="data_wait_wifi">Wacht op wifi</string>
     <string name="offer_card">Nog geen kaart van %1$s. Download (%2$s)</string>
     <string name="maps_title">Je kaarten</string>
+    <string name="curious_title">Bijzondere plekjes</string>
+    <string name="curious_soon">Binnenkort</string>
+    <string name="curious_body">Kleine, opvallende plekken, uitgekozen door lokale gidsen en zichtbaar boven de mist, zodat je ze wilt gaan vinden. Er is nog niets geïnstalleerd.</string>
     <string name="maps_add">Voeg een provincie toe</string>
     <string name="maps_streets_ready">Straten en buurten staan klaar</string>
     <string name="maps_update">Werk bij</string>

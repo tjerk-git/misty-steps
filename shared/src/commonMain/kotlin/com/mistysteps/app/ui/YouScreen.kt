@@ -98,6 +98,8 @@ fun YouScreen(slots: YouSlots, versionName: String, onClose: () -> Unit, onOpenA
             Text(stringResource(Res.string.maps_title), color = Dusk, fontSize = MistyType.body, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
             slots.mapsCard()
             Spacer(Modifier.height(12.dp))
+            CuriousPlacesCard()
+            Spacer(Modifier.height(12.dp))
             slots.backupCard {}
             Spacer(Modifier.height(12.dp))
             slots.radiusCard()

@@ -246,6 +246,9 @@
     <string name="data_wait_wifi">Wait for Wi-Fi</string>
     <string name="offer_card">No map of %1$s yet. Download (%2$s)</string>
     <string name="maps_title">Your maps</string>
+    <string name="curious_title">Curious places</string>
+    <string name="curious_soon">Coming soon</string>
+    <string name="curious_body">Small, odd places picked by local guides, shown above the mist so you want to go and find them. Nothing is installed yet.</string>
     <string name="maps_add">Add a province</string>
     <string name="maps_streets_ready">Streets and neighbourhoods are ready</string>
     <string name="maps_update">Update</string>

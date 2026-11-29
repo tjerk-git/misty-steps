@@ -9,6 +9,7 @@ the section down under its version and date. Older releases: see "Releases" in `
 
 Merged into main on 2026-11-28 (branch `clear-radius-typography`, now deleted). Not pushed to GitHub yet.
 
+- **New: "Curious places" teaser (Android and iPhone).** A card under Your maps on the You page says small, odd places picked by local guides are coming, shown above the mist. It is only a teaser: five pixel icons, a "Coming soon" tag and two lines of text, English and Dutch. It loads nothing, sends nothing and does nothing when tapped. `CuriousPlacesCard` and `SightTeaser` in `shared`.
 - **Fixed: the mist no longer glitches while you zoom (Android and iPhone).** The drifting swirl in the mist was placed from the map's world position, which jumps by millions of pixels per zoom step, so during a pinch the swirl landed somewhere new every frame. It now follows the map by how far the middle of the screen moved, so panning carries it along and zooming leaves it still. `SwirlAnchor` in `shared`, with tests. Checked on the Pixel by pinch-zooming in the Dev build; not yet on an iPhone.
 - **New: Mist cleared setting.** You > Settings has a slider from 5 to 25 m under one big circle that grows and shrinks as you drag, with the distance under the circle. New steps only; old spots keep their size. Android and iPhone.
 - **Changed default:** a step now clears at most 25 m (was a fixed 50 m); the default is 25 m. Everyone starts at 25 m until they move the slider. Say so in the changelog.
