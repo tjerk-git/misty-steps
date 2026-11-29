@@ -24,7 +24,8 @@ final class FogOverlayView: UIView {
     private let swirlLight = CALayer()
     private let shadowPeriod: CGFloat = 640
     private let lightPeriod: CGFloat = 360
-    private var worldOffset = CGPoint.zero // where the map is, so the swirl moves with it
+    private var worldOffset = CGPoint.zero // where the swirl sits: it moves with the map when panning, and not when zooming
+    private let swirlAnchor = SwirlAnchor()
     private var driftTime = 0.0
     private var lastTick: CFTimeInterval = 0
     private var paletteAt: CFTimeInterval = -1000
@@ -165,7 +166,10 @@ final class FogOverlayView: UIView {
     func mapMoved() {
         guard enabled, let map, bounds.width > 0 else { return }
         let view = currentView(map)
-        worldOffset = CGPoint(x: view.offX / resolution, y: view.offY / resolution)
+        // The swirl follows the map by how far the middle point moved on screen, not by the world position, which jumps when zooming.
+        let c = map.centerCoordinate
+        swirlAnchor.update(mercX: Mercator.shared.x(lon: c.longitude), mercY: Mercator.shared.y(lat: c.latitude), k: view.k)
+        worldOffset = CGPoint(x: swirlAnchor.x / resolution, y: swirlAnchor.y / resolution)
         if previewDirty || MaskPlan.shared.needsRebuild(built: requested, now: view) { previewDirty = false; request(view) }
         place(view)
     }

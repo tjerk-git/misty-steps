@@ -80,6 +80,7 @@ class FogPainter {
     private var swirl: Swirl? = null // main thread only
     private val shadowScale = 3.0f
     private val lightScale = 1.7f
+    private var swirlAnchor = SwirlAnchor()
     private val shadowMatrix = Matrix()
     private val lightMatrix = Matrix()
 
@@ -140,6 +141,9 @@ class FogPainter {
         val offX = (refPx.x - clip.left) * resolution.toDouble() - Mercator.x(ref.lon) * k
         val offY = (refPx.y - clip.top) * resolution.toDouble() - Mercator.y(ref.lat) * k
 
+        // The swirl follows the map by how far the middle point moved on screen, not by the world position, which jumps when zooming.
+        swirlAnchor.update(Mercator.x(ref.lon), Mercator.y(ref.lat), k)
+
         val view = MaskView(offX, offY, k, fw, fh, FogStore.version.value)
         if (MaskPlan.needsRebuild(requested, view)) requestMask(view)
 
@@ -153,8 +157,8 @@ class FogPainter {
         val save = canvas.saveLayer(layerRect, null)
         canvas.drawPaint(basePaint)
         if (level != FogLevel.MINIMAL) swirl?.let {
-            layer(canvas, it.shadow, shadowMatrix, shadowScale, offX + t * 5.0, offY + t * 1.6)
-            if (level == FogLevel.FULL) layer(canvas, it.light, lightMatrix, lightScale, offX - t * 3.5, offY + t * 2.4)
+            layer(canvas, it.shadow, shadowMatrix, shadowScale, swirlAnchor.x + t * 5.0, swirlAnchor.y + t * 1.6)
+            if (level == FogLevel.FULL) layer(canvas, it.light, lightMatrix, lightScale, swirlAnchor.x - t * 3.5, swirlAnchor.y + t * 2.4)
         }
         val mask = front
         val spec = frontSpec
@@ -331,6 +335,7 @@ class FogPainter {
         worker?.shutdown(); worker = null
         jobs = MaskJobs()
         requested = null; front = null; frontSpec = null; lastHost = null
+        swirlAnchor = SwirlAnchor()
     }
 
     private companion object {
