@@ -9,6 +9,7 @@ the section down under its version and date. Older releases: see "Releases" in `
 
 Merged into main on 2026-11-28 (branch `clear-radius-typography`, now deleted). Not pushed to GitHub yet.
 
+- **Fixed: the mist no longer glitches while you zoom (Android and iPhone).** The drifting swirl in the mist was placed from the map's world position, which jumps by millions of pixels per zoom step, so during a pinch the swirl landed somewhere new every frame. It now follows the map by how far the middle of the screen moved, so panning carries it along and zooming leaves it still. `SwirlAnchor` in `shared`, with tests. Checked on the Pixel by pinch-zooming in the Dev build; not yet on an iPhone.
 - **New: Mist cleared setting.** You > Settings has a slider from 5 to 25 m under one big circle that grows and shrinks as you drag, with the distance under the circle. New steps only; old spots keep their size. Android and iPhone.
 - **Changed default:** a step now clears at most 25 m (was a fixed 50 m); the default is 25 m. Everyone starts at 25 m until they move the slider. Say so in the changelog.
 - **Changed: type.** All text follows one golden-ratio scale (9.9, 16, 25.9, 41.9) and nothing is in all caps. Card titles and section headers are body size, semibold. Fine print (hints, small labels) is smaller than before.
