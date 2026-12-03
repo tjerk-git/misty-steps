@@ -6,7 +6,7 @@ export interface Signup {
   newsletter: boolean;
 }
 
-const EMAIL = /^[^\s@]{1,64}@[^\s@.]+(\.[^\s@.]+)+$/;
+export const EMAIL = /^[^\s@]{1,64}@[^\s@.]+(\.[^\s@.]+)+$/;
 
 /** Checks what the form sent. A filled honeypot ("website") is reported as ok to bots: the caller drops it silently. */
 export function parseSignup(data: Record<string, unknown>): { signup: Signup } | { spam: true } | { error: string } {
@@ -18,6 +18,6 @@ export function parseSignup(data: Record<string, unknown>): { signup: Signup } |
   return { signup: { email, platform: data.platform, newsletter: flag(data.consent_newsletter) } };
 }
 
-function flag(v: unknown): boolean {
+export function flag(v: unknown): boolean {
   return v === true || v === "on" || v === "1" || v === "true";
 }

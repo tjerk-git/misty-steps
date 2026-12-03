@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="nl" data-l="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misty Steps: wandeling en bijzondere plekken</title>
+<meta name="description" content="Wandel mee op 7 januari in Leeuwarden en deel een bijzondere plek voor Misty Steps.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="poster.jpg">
+<style>
+  :root { --ink:#2E3550; --dusk:#5B6B8C; --ember:#B4536A; --frost:#FAFBFF; --mist:#F6E9E8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink);
+         background:linear-gradient(180deg,var(--mist),#E8E4EE 70%); min-height:100vh; }
+  main { max-width:640px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font:600 32px/1.2 Georgia,"Times New Roman",serif; letter-spacing:1.5px; margin:0 0 8px; }
+  h2 { font:600 22px/1.3 Georgia,serif; margin:0 0 8px; }
+  .lead { color:var(--dusk); font-size:18px; margin:0 0 24px; }
+  .lang { float:right; font-size:14px; }
+  .lang button { background:none; border:0; color:var(--dusk); cursor:pointer; font:inherit; padding:2px 6px; }
+  .lang button[aria-pressed=true] { color:var(--ink); font-weight:600; text-decoration:underline; }
+  .card { background:var(--frost); border-radius:24px; padding:26px; box-shadow:0 4px 18px rgba(46,53,80,.12); margin:0 0 20px; }
+  .card p { margin:0 0 14px; }
+  label.t { font-weight:600; display:block; margin:14px 0 6px; }
+  input[type=text], input[type=email], input[type=url], select, textarea {
+    width:100%; font:inherit; padding:12px 14px; border:2px solid #CBD0DF; border-radius:14px; background:#fff; color:var(--ink); }
+  textarea { min-height:110px; resize:vertical; }
+  input:focus, select:focus, textarea:focus { outline:3px solid var(--dusk); outline-offset:1px; border-color:var(--ink); }
+  .hint { font-size:14px; color:var(--dusk); margin:6px 0 0; }
+  .check { display:flex; gap:10px; align-items:flex-start; font-size:15px; margin:12px 0; line-height:1.45; }
+  .check input { margin-top:4px; width:18px; height:18px; flex:none; accent-color:var(--ink); }
+  button.go { width:100%; margin-top:6px; font:600 17px inherit; font-family:inherit; color:#fff; background:var(--ink); border:0; border-radius:999px; padding:16px; cursor:pointer; }
+  button.go:disabled { opacity:.6; cursor:wait; }
+  .msg { margin-top:14px; font-size:15px; min-height:1.4em; } .msg.err { color:var(--ember); }
+  .done { display:none; text-align:center; padding:12px 0; }
+  .hp { position:absolute; left:-9999px; }
+  footer { margin-top:20px; font-size:13px; color:var(--dusk); }
+  main [lang=nl] { display:none; }
+  html[data-l=nl] main [lang=nl] { display:revert; }
+  html[data-l=nl] main [lang=en] { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <div class="lang" role="group" aria-label="Taal / Language">
+    <button type="button" data-set="nl" aria-pressed="true">NL</button><button type="button" data-set="en" aria-pressed="false">EN</button>
+  </div>
+  <h1>Misty Steps</h1>
+  <p class="lead" lang="nl">Bedankt voor je ideeën en feedback. Twee dingen: een wandeling samen, en bijzondere plekken in Leeuwarden.</p>
+  <p class="lead" lang="en">Thank you for your ideas and feedback. Two things: a walk together, and curious places in Leeuwarden.</p>
+
+  <div id="formbox">
+    <form id="f" novalidate>
+      <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+      <section class="card" id="walk">
+        <h2 lang="nl">Wandel mee</h2><h2 lang="en">Join the walk</h2>
+        <p lang="nl">Donderdag 7 januari 2027, van 18:00 tot ongeveer 19:30. We starten en eindigen bij de Oldehove. Wie wil, sluit daarna aan bij de Silent Book Club in Tresoar. Tijdens de wandeling stel ik vragen over de app en over jullie ideeën.</p>
+        <p lang="en">Thursday 7 January 2027, from 18:00 to about 19:30. We start and end at the Oldehove. If you like, join the Silent Book Club at Tresoar afterwards. During the walk I will ask questions about the app and your ideas.</p>
+        <label class="t" for="rsvp_name"><span lang="nl">Naam</span><span lang="en">Name</span></label>
+        <input type="text" id="rsvp_name" name="rsvp_name" maxlength="80" autocomplete="name">
+        <label class="t" for="rsvp_email"><span lang="nl">E-mailadres</span><span lang="en">Email address</span></label>
+        <input type="email" id="rsvp_email" name="rsvp_email" maxlength="254" autocomplete="email">
+        <label class="t" for="guests"><span lang="nl">Met hoeveel mensen kom je (jezelf meegeteld)?</span><span lang="en">How many people are coming (including you)?</span></label>
+        <select id="guests" name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+        <label class="check"><input type="checkbox" name="book_club">
+          <span lang="nl">Ik blijf waarschijnlijk ook voor de Silent Book Club.</span>
+          <span lang="en">I will probably also stay for the Silent Book Club.</span></label>
+        <label class="check"><input type="checkbox" name="consent_walk">
+          <span lang="nl">Ik ga ermee akkoord dat mijn naam en e-mailadres alleen worden gebruikt om deze wandeling te organiseren. Ik word hiermee niet aan de nieuwsbrief toegevoegd.</span>
+          <span lang="en">I agree that my name and email address are used only to organise this walk. This does not add me to the newsletter.</span></label>
+      </section>
+
+      <section class="card" id="place">
+        <h2 lang="nl">Een bijzondere plek</h2><h2 lang="en">A curious place</h2>
+        <p lang="nl">Ken je een rare, dubieuze of bijzondere plek in Leeuwarden? Misschien leidt Misty Steps je daar later door de mist naartoe. Een e-mailadres is niet nodig.</p>
+        <p lang="en">Do you know a weird, dubious or curious place in Leeuwarden? Misty Steps may one day guide people there through the mist. No email address needed.</p>
+        <label class="t" for="place_name"><span lang="nl">Naam van de plek</span><span lang="en">Name of the place</span></label>
+        <input type="text" id="place_name" name="place_name" maxlength="120">
+        <label class="t" for="area"><span lang="nl">Waar? (adres of buurt)</span><span lang="en">Where? (address or area)</span></label>
+        <input type="text" id="area" name="area" maxlength="160">
+        <label class="t" for="why"><span lang="nl">Wat maakt het bijzonder?</span><span lang="en">What makes it curious?</span></label>
+        <textarea id="why" name="why" maxlength="1000"></textarea>
+        <label class="t" for="link"><span lang="nl">Link (optioneel)</span><span lang="en">Link (optional)</span></label>
+        <input type="url" id="link" name="link" maxlength="300" placeholder="https://">
+        <label class="t" for="credit"><span lang="nl">Naam om te noemen (optioneel)</span><span lang="en">Name to credit (optional)</span></label>
+        <input type="text" id="credit" name="credit" maxlength="80">
+      </section>
+
+      <button class="go" type="submit"><span lang="nl">Versturen</span><span lang="en">Send</span></button>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+
+  <div class="card done" id="done" role="status">
+    <h2 lang="nl">Bedankt</h2><h2 lang="en">Thank you</h2>
+    <p id="done-walk" lang="nl">Je staat op de lijst voor de wandeling. Tot 7 januari bij de Oldehove.</p>
+    <p id="done-walk-en" lang="en">You are on the list for the walk. See you on 7 January at the Oldehove.</p>
+    <p id="done-place" lang="nl">Bedankt voor je plek.</p>
+    <p id="done-place-en" lang="en">Thank you for your place.</p>
+  </div>
+
+  <footer>
+    <p lang="nl">Wat ik bewaar: wat je hierboven invult en de datum. Geen tracking en geen cookies op deze pagina. Een RSVP gebruik ik alleen voor de wandeling; een plek bewaar ik zonder e-mailadres. Je kunt me altijd vragen iets te verwijderen door te antwoorden op de nieuwsbrief. De gegevens staan in een database bij Cloudflare, beperkt tot de EU, en worden nooit verkocht of gedeeld.</p>
+    <p lang="en">What I keep: what you fill in above and the date. No tracking and no cookies on this page. I use an RSVP only for the walk; a place is kept without an email address. You can ask me to delete anything by replying to the newsletter. The data sits in a database at Cloudflare restricted to the EU and is never sold or shared.</p>
+  </footer>
+</main>
+<script>
+(function () {
+  var html = document.documentElement;
+  function setLang(l) {
+    html.dataset.l = l; html.lang = l;
+    document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.set === l); });
+    try { localStorage.setItem("l", l); } catch (e) {}
+  }
+  document.querySelectorAll(".lang button").forEach(function (b) { b.addEventListener("click", function () { setLang(b.dataset.set); }); });
+  var saved; try { saved = localStorage.getItem("l"); } catch (e) {}
+  setLang(saved || ((navigator.language || "nl").slice(0, 2) === "en" ? "en" : "nl"));
+
+  var f = document.getElementById("f"), msg = document.getElementById("msg");
+  var text = {
+    empty: { en: "Fill in the walk, a curious place, or both.", nl: "Vul de wandeling in, een bijzondere plek, of allebei." },
+    rsvp: { en: "For the walk I need your name and a valid email address.", nl: "Voor de wandeling heb ik je naam en een geldig e-mailadres nodig." },
+    consent: { en: "Please tick the box so I may use your address for the walk.", nl: "Vink het vakje aan zodat ik je adres voor de wandeling mag gebruiken." },
+    place: { en: "For a place I need its name, where it is and what makes it curious.", nl: "Voor een plek heb ik de naam, waar het is en wat het bijzonder maakt nodig." },
+    link: { en: "The link must start with http:// or https://.", nl: "De link moet beginnen met http:// of https://." },
+    fail: { en: "That did not work. Please try again in a moment.", nl: "Dat is niet gelukt. Probeer het zo nog eens." }
+  };
+  function say(key) { msg.className = "msg err"; msg.textContent = text[key][html.dataset.l]; }
+  function v(name) { return String(f.elements[name].value || "").trim(); }
+  function post(path, body) {
+    return fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); });
+  }
+  var sent = { walk: false, place: false };
+
+  f.addEventListener("submit", function (e) {
+    e.preventDefault(); msg.textContent = ""; msg.className = "msg";
+    var wantWalk = !!(v("rsvp_name") || v("rsvp_email")) && !sent.walk;
+    var wantPlace = !!(v("place_name") || v("area") || v("why") || v("link") || v("credit")) && !sent.place;
+    if (!wantWalk && !wantPlace && !sent.walk && !sent.place) { say("empty"); return; }
+    if (wantWalk) {
+      if (!v("rsvp_name") || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("rsvp_email"))) { say("rsvp"); return; }
+      if (!f.elements.consent_walk.checked) { say("consent"); return; }
+    }
+    if (wantPlace) {
+      if (!v("place_name") || !v("area") || !v("why")) { say("place"); return; }
+      if (v("link") && !/^https?:\/\/\S+$/i.test(v("link"))) { say("link"); return; }
+    }
+    var btn = f.querySelector("button.go"); btn.disabled = true;
+    var website = v("website"), jobs = [];
+    if (wantWalk) jobs.push(post("/api/walk", { name: v("rsvp_name"), email: v("rsvp_email"), guests: Number(v("guests")), book_club: f.elements.book_club.checked, consent_walk: true, website: website }).then(function () { sent.walk = true; }));
+    if (wantPlace) jobs.push(post("/api/place", { name: v("place_name"), area: v("area"), why: v("why"), link: v("link"), credit: v("credit"), website: website }).then(function () { sent.place = true; }));
+    Promise.all(jobs.map(function (j) { return j.catch(function () { return "x"; }); })).then(function (r) {
+      var anyFailed = r.indexOf("x") !== -1;
+      if (anyFailed) { say("fail"); btn.disabled = false; return; }
+      document.getElementById("done-walk").style.display = document.getElementById("done-walk-en").style.display = sent.walk ? "" : "none";
+      document.getElementById("done-place").style.display = document.getElementById("done-place-en").style.display = sent.place ? "" : "none";
+      document.getElementById("formbox").style.display = "none"; document.getElementById("done").style.display = "block";
+    });
+  });
+})();
+</script>
+</body>
+</html>

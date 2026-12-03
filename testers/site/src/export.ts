@@ -50,3 +50,61 @@ export async function acknowledge(db: Db, emails: unknown[]): Promise<number> {
   for (const email of clean) await db.prepare("UPDATE signups SET synced_at = ? WHERE email = ?").bind(now, email).run();
   return clean.length;
 }
+
+export interface PendingRsvp {
+  email: string;
+  name: string;
+  guests: number;
+  book_club: boolean;
+  consent_version: string;
+  signed_up_at: string;
+}
+
+export interface PendingPlace {
+  id: number;
+  name: string;
+  area: string;
+  why: string;
+  link: string | null;
+  credit: string | null;
+  submitted_at: string;
+}
+
+/** Up to 100 walk RSVPs not yet confirmed by Todododo, oldest first. */
+export async function pendingRsvps(db: Db): Promise<PendingRsvp[]> {
+  const { results } = await db
+    .prepare(`SELECT email, name, guests, book_club, consent_version, created_at FROM walk_rsvps WHERE synced_at IS NULL ORDER BY created_at LIMIT ${BATCH}`)
+    .all<{ email: string; name: string; guests: number; book_club: number; consent_version: string; created_at: string }>();
+  return results.map((r) => ({
+    email: r.email,
+    name: r.name,
+    guests: r.guests,
+    book_club: Boolean(r.book_club),
+    consent_version: r.consent_version,
+    signed_up_at: r.created_at,
+  }));
+}
+
+/** Up to 100 curious places not yet confirmed by Todododo, oldest first. */
+export async function pendingPlaces(db: Db): Promise<PendingPlace[]> {
+  const { results } = await db
+    .prepare(`SELECT id, name, area, why, link, credit, created_at FROM curious_places WHERE synced_at IS NULL ORDER BY created_at LIMIT ${BATCH}`)
+    .all<{ id: number; name: string; area: string; why: string; link: string | null; credit: string | null; created_at: string }>();
+  return results.map((r) => ({ id: r.id, name: r.name, area: r.area, why: r.why, link: r.link, credit: r.credit, submitted_at: r.created_at }));
+}
+
+/** Marks the given RSVP addresses as pulled; returns how many. */
+export async function acknowledgeRsvps(db: Db, emails: unknown[]): Promise<number> {
+  const clean = emails.filter((e): e is string => typeof e === "string" && e.length > 0 && e.length <= 254).slice(0, BATCH);
+  const now = new Date().toISOString();
+  for (const email of clean) await db.prepare("UPDATE walk_rsvps SET synced_at = ? WHERE email = ?").bind(now, email).run();
+  return clean.length;
+}
+
+/** Marks the given place ids as pulled (whole numbers, at most 100); returns how many. */
+export async function acknowledgePlaces(db: Db, ids: unknown[]): Promise<number> {
+  const clean = ids.filter((i): i is number => Number.isInteger(i) && (i as number) > 0).slice(0, BATCH);
+  const now = new Date().toISOString();
+  for (const id of clean) await db.prepare("UPDATE curious_places SET synced_at = ? WHERE id = ?").bind(now, id).run();
+  return clean.length;
+}
